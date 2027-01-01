@@ -2747,7 +2747,7 @@ html.v8pro .heroright.v73full .v73stage{height:auto!important;flex:1 1 0%!import
 
 </div><!-- /adv -->
 </main>
-<footer class="vfoot">Built 31 Dec 2026 · Mwani Atlas v7.2 · Unguja · boundary = 50 m isobath (GEBCO 2020) · live layers: Open-Meteo Marine + ERA5 forecast (today → +15 days), NOAA CoralTemp, NOAA VIIRS chlorophyll, NOAA CRW DHW, WOA18 salinity, OpenStreetMap coastline (ODbL). Daily history 2024–2026 (1,090 days × 20 sites × 5 variables) is embedded for fluctuation analysis. Private rules stay locked. Scores are a working classifier — validate with field observations before extension advice. · Motion colour engine + thesis six-class palette (Fig. 8: not suitable → very suitable) · 16 languages · thesis weights (SST 0.19; λmax 13.193, CR 0.0103) available in the Motion tab. · <b>v7</b>: Mizingani boat &amp; sewage veto (38 cap inside 1.2 km) · PRO v7 weights · Data quality lab (12 checks). · <b>v7.1</b>: TanSEA national sensitivity atlas cross-reference (IMS/UDSM TzNODC, 37 sheets, 5 for Unguja). · <b>v7.2</b>: harbour veto, water-quality and pressure words in all 16 languages. · <b>v7.3</b>: full-screen interactive map, 7 sea layers, zoom + pinch, 16-day scrubber, language sheet in 16 languages. · <b>v7.4</b>: modern Today hero — verdict-tinted card, animated score ring, glass check meters, podium top 3. · <b>v7.5</b>: sea-glass era — aurora light field, frosted header and cards, glass map controls, frosted sheets, light that follows the pointer. · <b>v8.1 Pro map</b>: MapLibre + deck.gl (flat / glow / 3D) · lazy-loaded · scores read from the same atlas functions.</footer>
+<footer class="vfoot">Built 31 Dec 2026 · Mwani Atlas v7.2 · Unguja · boundary = 50 m isobath (GEBCO 2020) · live layers: Open-Meteo Marine + ERA5 forecast (today → +15 days), NOAA CoralTemp, NOAA VIIRS chlorophyll, NOAA CRW DHW, WOA18 salinity, OpenStreetMap coastline (ODbL). Daily history 2024–2026 (1,090 days × 20 sites × 5 variables) is embedded for fluctuation analysis. Private rules stay locked. Scores are a working classifier — validate with field observations before extension advice. · Motion colour engine + thesis six-class palette (Fig. 8: not suitable → very suitable) · 16 languages · thesis weights (SST 0.19; λmax 13.193, CR 0.0103) available in the Motion tab. · <b>v7</b>: Mizingani boat &amp; sewage veto (38 cap inside 1.2 km) · PRO v7 weights · Data quality lab (12 checks). · <b>v7.1</b>: TanSEA national sensitivity atlas cross-reference (IMS/UDSM TzNODC, 37 sheets, 5 for Unguja). · <b>v7.2</b>: harbour veto, water-quality and pressure words in all 16 languages. · <b>v7.3</b>: full-screen interactive map, 7 sea layers, zoom + pinch, 16-day scrubber, language sheet in 16 languages. · <b>v7.4</b>: modern Today hero — verdict-tinted card, animated score ring, glass check meters, podium top 3. · <b>v7.5</b>: sea-glass era — aurora light field, frosted header and cards, glass map controls, frosted sheets, light that follows the pointer. · <b>v8.1 Pro map</b>: MapLibre + deck.gl (flat / glow / story) · lazy-loaded · scores read from the same atlas functions.</footer>
 
 <button id="v6fab" class="v6fab notr v6pulse" type="button" aria-label="Add what you see" aria-haspopup="dialog">
   <span class="v6fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4 19.5c2.2-1.5 4-1.5 6 0s3.8 1.5 6 0 3.4-1.2 4-1" fill="none" stroke="#ffe1c7" stroke-width="1.7" stroke-linecap="round" opacity=".95"/></svg><span id="v6fabBadge" class="v6fab-badge" hidden>0</span></span>
@@ -5011,6 +5011,1600 @@ V86.install = function(){
   setTimeout(V86.tick, 0);
 };
 V86.install();
+
+</script>
+
+<!-- Mwani Atlas v8.7 3D satellite studio -->
+<script id="v87js">
+/* ===================== V8.7 — 3D satellite studio + smooth glow overlay =====================
+   In 3D (cols) the map cross-fades to real satellite imagery (Esri World Imagery, raster tiles),
+   the island is lifted by MapLibre terrain (AWS Terrain Tiles, terrarium encoding), a twilight sky sits
+   on the horizon, the camera tilts to 56 degrees, and the 309 columns are dressed with additive
+   light: a wide soft shell, a bright inner core, a ground aura and a glowing tip. Leaving 3D fades
+   everything back to the sea-glass OSM map. No score, weight, colour or layer maths is changed. */
+var V87 = { ready:false, hooked:false, mapHooked:false, env:null, mix:0, target:0, raf:0,
+  terrainOn:false, terrainFails:0, fxOn:false, fxOverlay:null, _fx:null, _iv:0 };
+
+V87.SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+V87.DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+V87.SAT_ATTR = 'Imagery © Esri, Maxar, Earthstar Geographics';
+V87.DEM_ATTR = 'Elevation: AWS Terrain Tiles';
+V87.SKY = { 'sky-color':'#092c3c', 'sky-horizon-blend':0.62, 'horizon-color':'#206a75', 'horizon-fog-blend':0.68,
+  'fog-color':'#0c3a46', 'fog-ground-blend':0.55, 'atmosphere-blend':0.65 };
+V87.TINT = 0.30;   /* sea-glass tint laid over the imagery so the glowing columns pop */
+V87.PITCH = 56;
+
+/* ---------- small style block (vignette + lit 3D button + attribution hint) ---------- */
+V87.css = function(){
+  if (document.getElementById('v87css')) return;
+  try{
+    var st = document.createElement('style'); st.id = 'v87css';
+    st.textContent =
+      'html.v87cols .v8map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;' +
+        'background:radial-gradient(118% 90% at 50% 40%,rgba(5,36,44,0) 52%,rgba(1,15,21,.36) 100%);' +
+        'box-shadow:inset 0 0 84px rgba(1,12,16,.34)}' +
+      'html.v87cols .v8mode[data-v8mode="cols"].on{box-shadow:0 0 0 1px rgba(255,214,122,.6),0 8px 22px -8px rgba(255,178,70,.95),inset 0 1px 0 rgba(255,255,255,.6)}' +
+      'html.v87cols .v8mode[data-v8mode="cols"].on::before{content:"";display:inline-block;width:5px;height:5px;margin-inline-end:5px;border-radius:50%;background:#1b7f6b;box-shadow:0 0 0 2px rgba(27,127,107,.25);vertical-align:1px}' +
+      'html.v87cols .v8attr [data-v87sat]{font-style:italic;opacity:.92}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+/* ---------- satellite mix: exponential smoothing (smooth, retargetable mid-fade) ---------- */
+V87.applySat = function(){
+  if (!window.V8 || !V8.map || !V8.mapReady) return;
+  var m = V87.mix; if (m < 0) m = 0; if (m > 1) m = 1;
+  var map = V8.map, r3 = function(x){ return Math.round(x * 1000) / 1000; };
+  var sp = function(id, k, v){ try{ if (map.getLayer && map.getLayer(id)) map.setPaintProperty(id, k, v); }catch(e){} };
+  sp('v87sat', 'raster-opacity', r3(m));
+  sp('v8-raster', 'raster-opacity', r3(0.52 * (1 - m)));
+  sp('v87tint', 'background-opacity', r3(V87.TINT * m));
+  sp('v8-landfill', 'fill-opacity', r3(0.90 - 0.80 * m));
+  sp('v8-landline', 'line-opacity', r3(0.90 - 0.50 * m));
+  sp('v8-cellfill', 'fill-opacity', r3(0.95 - 0.22 * m));
+};
+V87.setSat = function(on){
+  var to = on ? 1 : 0;
+  V87.target = to;
+  if (!V8.map || !V8.mapReady){ V87.mix = to; return; }
+  if (V8.reduce){ V87.mix = to; V87.raf = 0; V87.applySat(); return; }
+  if (V87.raf) return;
+  var last = 0;
+  var step = function(now){
+    V87.raf = 0;
+    if (!V8.map || !V8.mapReady){ V87.mix = V87.target; return; }
+    if (!last) last = now - 16;
+    var dt = Math.max(1, Math.min(250, now - last)); last = now;
+    var k = 1 - Math.exp(-dt / 150);
+    V87.mix += (V87.target - V87.mix) * k;
+    if (Math.abs(V87.target - V87.mix) < 0.003) V87.mix = V87.target;
+    V87.applySat();
+    if (V87.mix !== V87.target) V87.raf = V8.raf(step);
+  };
+  V87.raf = V8.raf(step);
+};
+
+/* ---------- terrain (real relief under the satellite; skipped on phones for speed) ---------- */
+V87.terrainAllowed = function(){ try{ return !V8.isNarrow(); }catch(e){ return false; } };
+V87.applyTerrain = function(){
+  if (!V8.map || !V8.mapReady) return;
+  var on = !!(V87.env && V8.mode === 'cols' && !V8.lite && V87.terrainAllowed());
+  if (on === V87.terrainOn) return;
+  if (on && V87.terrainFails >= 2) return;
+  var prev = V87.terrainOn; V87.terrainOn = on;
+  try{ V8.map.setTerrain(on ? { source:'v87dem', exaggeration: 1.45 } : null); }
+  catch(e){ V87.terrainOn = prev; if (on) V87.terrainFails++; }
+};
+
+V87.envOn = function(){
+  if (!window.V8) return;
+  var on = !!(V8.mode === 'cols' && !V8.lite && !V8.deckFailed);
+  V87.env = on;
+  V87.setSat(on);
+  V87.applyTerrain();
+  V87.attr();
+  V87.decorate();
+};
+
+/* ---------- attribution line for the imagery while in 3D ---------- */
+V87.attr = function(){
+  if (!window.V8) return;
+  var host = document.getElementById('v8legend'); if (!host) return;
+  var at = host.querySelector('.v8attr'); if (!at) return;
+  var chip = at.querySelector('[data-v87sat]');
+  var on = (V8.mode === 'cols');
+  if (on){
+    var txt = V87.SAT_ATTR + (V87.terrainAllowed() ? ' · ' + V87.DEM_ATTR : '');
+    if (!chip) at.insertAdjacentHTML('beforeend', ' · <span data-v87sat="1">' + txt + '</span>');
+    else if (chip.textContent !== txt) chip.textContent = txt;
+  } else if (chip) chip.remove();
+};
+
+V87.decorate = function(){
+  if (!window.V8) return;
+  var on = !!(V8.ready && V8.mapReady && V8.mode === 'cols' && !V8.lite);
+  try{ if (V87._cls !== on){ V87._cls = on; document.documentElement.classList.toggle('v87cols', on); } }catch(e){}
+};
+
+/* ---------- glowing 3D overlay layers ---------- */
+V87.add3D = function(L, instant){
+  var dk = window.deck; if (!dk || !dk.ColumnLayer || !dk.ScatterplotLayer) return;
+  var tr = instant ? 0 : 460, layer = V8.layer, narrow = V8.isNarrow(), r = V8.colRadius();
+  var norm = function(d){ var n = (V8.norm && V8.norm[d.k]); return (n == null || isNaN(n)) ? 0.5 : Math.max(0, Math.min(1, n)); };
+  var pos = function(d){ return [d.lon, d.lat]; };
+  var top = function(d){ return [d.lon, d.lat, V8.heightOf(d.k) * 1.08 + 12]; };
+  var base = function(d, a){ var c = V8.colorAt(d.k); return [c[0], c[1], c[2], Math.round(a)]; };
+  var lit = function(d, a){ var c = V8.colorAt(d.k); return [Math.round(c[0] + (255 - c[0]) * 0.42), Math.round(c[1] + (255 - c[1]) * 0.42), Math.round(c[2] + (255 - c[2]) * 0.42), Math.round(a)]; };
+  var glowN = function(n){ return n * n * Math.sqrt(n); };  /* steeper: only genuinely good cells light up */
+  var add = { blend:true, blendFunc:[770, 1, 770, 1], depthTest:true };
+  var addTop = { blend:true, blendFunc:[770, 1, 770, 1], depthTest:false };
+  var addCap = { blend:true, blendFunc:[770, 1, 770, 1], depthTest:true };
+  var trig = { getElevation:[V8.colorTick, V8.mode], getFillColor:[V8.colorTick, layer] };
+
+  /* 1 — wide soft light shell hugging each column */
+  L.push(new dk.ColumnLayer({ id:'v8-colhalo', data:V8.centers, getPosition:pos,
+    getElevation:function(d){ return V8.heightOf(d.k) * 1.018; },
+    getFillColor:function(d){ return base(d, 10 + 22 * norm(d)); },
+    diskResolution:4, radius:r * 1.75, angle:Math.PI / 4, extruded:true, pickable:false,
+    material:false, opacity:1, parameters:add,
+    transitions: tr ? { getElevation:tr, getFillColor:tr } : {},
+    updateTriggers:trig }));
+
+  /* 2 — bright inner core, pokes a touch above the top so every column ends in a light tip */
+  L.push(new dk.ColumnLayer({ id:'v8-colcore', data:V8.centers, getPosition:pos,
+    getElevation:function(d){ return V8.heightOf(d.k) * 1.08 + 8; },
+    getFillColor:function(d){ return lit(d, 6 + 74 * glowN(norm(d))); },
+    diskResolution:4, radius:r * 0.42, angle:Math.PI / 4, extruded:true, pickable:false,
+    material:false, opacity:1, parameters:add,
+    transitions: tr ? { getElevation:tr, getFillColor:tr } : {},
+    updateTriggers:trig }));
+
+  /* 3 — soft aura pooled under each column */
+  L.push(new dk.ScatterplotLayer({ id:'v8-colaura', data:V8.centers, getPosition:pos,
+    radiusUnits:'pixels', getRadius:narrow ? 16 : 20,
+    getFillColor:function(d){ return base(d, 8 + 18 * norm(d)); },
+    filled:true, stroked:false, pickable:false, parameters:addTop,
+    transitions: tr ? { getFillColor:tr } : {},
+    updateTriggers:{ getFillColor:[V8.colorTick, layer] } }));
+
+  /* 4 — glowing tips: a bloom of light floating just above each column */
+  L.push(new dk.ScatterplotLayer({ id:'v8-colspark', data:V8.centers, getPosition:top,
+    radiusUnits:'pixels', getRadius:function(d){ return (narrow ? 2.6 : 3.2) + (narrow ? 1.6 : 2.4) * glowN(norm(d)); },
+    getFillColor:function(d){ return lit(d, 4 + 86 * glowN(norm(d))); },
+    filled:true, stroked:false, pickable:false, parameters:addCap,
+    transitions: tr ? { getFillColor:tr } : {},
+    updateTriggers:{ getFillColor:[V8.colorTick, layer], getRadius:[V8.colorTick, layer] } }));
+};
+
+/* ---------- deck lighting for the lit columns ---------- */
+V87.effects = function(){
+  if (V87._fx) return V87._fx;
+  var dk = window.deck;
+  if (!dk || !dk.LightingEffect || !dk.AmbientLight || !dk.DirectionalLight) return null;
+  try{
+    V87._fx = new dk.LightingEffect({
+      ambient: new dk.AmbientLight({ color:[208, 234, 255], intensity: 1.1 }),
+      directionalLights:[ new dk.DirectionalLight({ color:[255, 242, 218], intensity: 1.4, direction:[-1.15, -2.3, -1.35] }) ]
+    });
+  }catch(e){ V87._fx = null; }
+  return V87._fx;
+};
+
+/* ---------- map hooks ---------- */
+V87.bootMap = function(){
+  try{ if (V8.map && typeof V8.map.setSky === 'function') V8.map.setSky(V87.SKY); }catch(e){}
+  V87.terrainOn = false; V87.terrainFails = 0;
+  V87.applySat();
+  V87.envOn();
+};
+
+V87.hook = function(){
+  if (V87.hooked || !window.V8) return;
+  if (typeof V8.styleSpec !== 'function' || typeof V8.deckLayers !== 'function' || typeof V8.applyMode !== 'function') return;
+  V87.hooked = true;
+  V87.css();
+
+  /* 1 — satellite raster + terrain source + tint layer, spliced into the MapLibre style */
+  var ospec = V8.styleSpec;
+  V8.styleSpec = function(){
+    var s = ospec.apply(this, arguments) || {};
+    try{
+      s.sources = s.sources || {};
+      if (!s.sources.v87sat) s.sources.v87sat = { type:'raster', tiles:[V87.SAT], tileSize:256, maxzoom:19, attribution:V87.SAT_ATTR };
+      if (!s.sources.v87dem) s.sources.v87dem = { type:'raster-dem', tiles:[V87.DEM], tileSize:256, encoding:'terrarium', maxzoom:14 };
+      var layers = s.layers || (s.layers = []), idx = 0, i, has = false;
+      for (i = 0; i < layers.length; i++){ if (layers[i].id === 'v8-raster') idx = i + 1; if (layers[i].id === 'v87sat') has = true; }
+      if (!has){
+        layers.splice(idx, 0,
+          { id:'v87sat', type:'raster', source:'v87sat', paint:{ 'raster-opacity':0, 'raster-fade-duration':160, 'raster-saturation':-0.06, 'raster-contrast':0.05 } },
+          { id:'v87tint', type:'background', paint:{ 'background-color':'#021c25', 'background-opacity':0 } }
+        );
+      }
+    }catch(e){}
+    return s;
+  };
+
+  /* 2 — map ready: sky + initial satellite state */
+  if (!V87.mapHooked && typeof V8.onMapLoad === 'function'){
+    V87.mapHooked = true;
+    var oml = V8.onMapLoad;
+    V8.onMapLoad = function(){
+      var was = V8.mapReady;
+      var r = oml.apply(this, arguments);
+      if (!was && V8.mapReady){ try{ V87.bootMap(); }catch(e){} }
+      return r;
+    };
+  }
+
+  /* 3 — deeper tilt for the satellite view */
+  var ocam = V8.camForMode;
+  V8.camForMode = function(mode){
+    if (V8.map && V8.mapReady){
+      if (mode === 'cols' && !V8.lite){
+        /* terrain must be on BEFORE the ease starts: MapLibre reads the elevation centre during easeTo */
+        V87.env = true; V87.applyTerrain();
+        var d = V8.reduce ? 0 : 780;
+        try{
+          var z = V8.map.getZoom(), tz = Math.max(z, V8.isNarrow() ? 8.88 : 9.06);
+          if (V8.map.getPitch() < 50 || z < tz - 0.03) V8.map.easeTo({ pitch: V87.PITCH, bearing: 0, zoom: tz, duration: d });
+        }catch(e){}
+        return;
+      }
+      if (mode !== 'cols' && V87.terrainOn){ V87.env = false; V87.applyTerrain(); }
+    }
+    return ocam.apply(this, arguments);
+  };
+
+  /* 4 — every mode switch keeps the satellite / terrain in step */
+  var oam = V8.applyMode;
+  V8.applyMode = function(){ var r = oam.apply(this, arguments); try{ V87.envOn(); }catch(e){} return r; };
+  var osl = V8.setLite;
+  V8.setLite = function(){ var r = osl.apply(this, arguments); try{ V87.envOn(); }catch(e){} return r; };
+  var odf = V8.deckFail;
+  V8.deckFail = function(){ var r = odf.apply(this, arguments); try{ V87.envOn(); }catch(e){} return r; };
+  var oid = V8.initDeck;
+  V8.initDeck = function(){
+    var r = oid.apply(this, arguments);
+    try{
+      V87.envOn();
+      /* deep link ?view=cols: the deck just arrived in 3D — tilt the camera now */
+      if (V8.mode === 'cols' && V8.mapReady && V8.map && V8.deckReady && V8.map.getPitch() < 45) V8.camForMode('cols');
+    }catch(e){}
+    return r;
+  };
+
+  /* 5 — append the glow layers after the base deck layers (main column stays first) */
+  var odl = V8.deckLayers;
+  V8.deckLayers = function(o){
+    var L = odl.apply(this, arguments) || [];
+    try{
+      if (V8.mode === 'cols' && !V8.lite && window.deck && V8.deckOK){
+        var opt = o || {};
+        V87.add3D(L, !!(opt.instant || opt.noTransition || V8.rising || V8.anim || V8.reduce));
+      }
+    }catch(e){}
+    return L;
+  };
+
+  /* 6 — warm key light on the columns while in 3D */
+  var opd = V8.pushDeck;
+  var wpd = function(o){
+    var r = opd.apply(this, arguments);
+    try{
+      if (V8.overlay && V8.deckOK && !(window.V84 && V84._deckPaused)){
+        if (V87.fxOverlay !== V8.overlay){ V87.fxOverlay = V8.overlay; V87.fxOn = false; }
+        var want = (V8.mode === 'cols' && !V8.lite);
+        if (want && !V87.fxOn){
+          var fx = V87.effects();
+          if (fx){ V87.fxOn = true; V8.overlay.setProps({ effects:[fx] }); }
+        } else if (!want && V87.fxOn){
+          V87.fxOn = false; V8.overlay.setProps({ effects:[] });
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  if (opd._v84) wpd._v84 = 1;
+  V8.pushDeck = wpd;
+
+  /* 7 — legend credit line */
+  var oul = V8.updateLegend;
+  V8.updateLegend = function(){ var r = oul.apply(this, arguments); try{ V87.attr(); }catch(e){} return r; };
+
+  /* 8 — footer note */
+  try{
+    var ft = document.querySelector('footer');
+    if (ft && !ft.querySelector('[data-v87f]')) ft.insertAdjacentHTML('beforeend', ' · <b data-v87f="1">v8.7</b>: 3D mode — satellite imagery + terrain, sky, lit columns with a smooth glow overlay.');
+  }catch(e){}
+};
+
+V87.tick = function(){
+  if (!V87.hooked){ try{ V87.hook(); }catch(e){} }
+  try{ V87.envOn(); }catch(e){}
+  try{ if (window.V8 && V8.ready && !V8.mapReady) V87.decorate(); }catch(e){}
+};
+
+V87.install = function(){
+  if (V87.ready) return;
+  V87.ready = true;
+  try{ V87.hook(); }catch(e){}
+  V87._iv = setInterval(function(){ try{ V87.tick(); }catch(e){} }, 320);
+  setTimeout(function(){ try{ V87.tick(); }catch(e){} }, 0);
+};
+V87.install();
+
+</script>
+
+<!-- Mwani Atlas v8.8 3D studio fresh pass -->
+<script id="v88js">
+/* ===================== V8.8 — fresh pass on the 3D studio =====================
+   v8.7 put the satellite 3D view in place; v8.8 makes it move and fixes its rough edges.
+   1. Wave rise   - the 309 columns grow in a wave that starts at today's best site (heightOf x sweep).
+   2. Orbit       - only in 3D: right-drag (desktop) or two-finger twist rotates; Shift+Left/Right turns 22 deg.
+                    Drag-rotate is switched off again in Flat / Glow / Lite so nothing else changes.
+   3. Hover crown - the glow layers now draw UNDER the hover ring (they used to wash it out), and a
+                    white ring sits on the top of the hovered column.
+   4. Light pulse - the spark tips breathe in a slow wave (3D only, never with reduced motion, skipped on phones).
+   5. Sun flare   - a warm corner light + horizon haze CSS layer over the satellite (pure paint).
+   6. setSat      - early-out when the fade is already at rest (was calling 6 setPaintProperty every 320 ms).
+   7. Slender 3D  - column radius x0.88 in 3D so the gaps + base aura show between the pillars.
+   8. Hint        - "right-drag to orbit" in the legend credit line, in all 16 languages. */
+var V88 = { ready:false, hooked:false, ph:0, tk:0, pulseOn:false, lastPush:0, rot:null, _iv:0, _sw:null,
+  GLOW:['v8-colhalo','v8-colcore','v8-colaura','v8-colspark'], PULSE:3600, HINT:'right-drag to orbit' };
+
+try{
+  if (window.V84 && V84.L && !V84.L[V88.HINT]) V84.L[V88.HINT] = {
+    en:'right-drag to orbit', sw:'buruta kulia kuzungusha', fr:'glisser-droit pour pivoter', de:'Rechtsklick-Ziehen zum Drehen',
+    it:'trascina col tasto destro per ruotare', es:'arrastra con el botón derecho para girar', pt:'arraste com o botão direito para rodar',
+    ar:'اسحب بالزر الأيمن للدوران', ru:'вращение — правая кнопка мыши', zh:'右键拖动旋转', hi:'घुमाने के लिए राइट-ड्रैग करें',
+    tr:'döndürmek için sağ tuşla sürükle', nl:'rechtermuisknop slepen om te draaien', id:'klik kanan lalu seret untuk memutar',
+    ja:'右ドラッグで回転', ko:'오른쪽 드래그로 회전' };
+}catch(e){}
+
+V88.css = function(){
+  if (document.getElementById('v88css')) return;
+  try{
+    var st = document.createElement('style'); st.id = 'v88css';
+    st.textContent =
+      'html.v87cols .v8map::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;' +
+        'background:radial-gradient(64% 46% at 12% -6%,rgba(255,208,136,.26),rgba(255,208,136,0) 62%),' +
+        'linear-gradient(180deg,rgba(4,24,31,0) 60%,rgba(2,17,22,.34) 100%)}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+/* distance field from today's best site: 0 at the seed, 1 at the farthest cell */
+V88.makeSw = function(){
+  try{
+    var n = (window.V8 && V8.centers) ? V8.centers.length : 0; if (n < 2) return null;
+    var ti = 0; try{ ti = V8.topSite ? V8.topSite() : 0; }catch(e){ ti = 0; }
+    var s = (typeof DATA !== 'undefined' && DATA && DATA.sites && DATA.sites[ti]) ? DATA.sites[ti] : null; if (!s) return null;
+    var d = new Float32Array(n), mx = 0, i, c, dlon;
+    for (i = 0; i < n; i++){ c = V8.centers[i]; dlon = (c.lon - s.lon) * Math.cos(s.lat * Math.PI / 180); d[i] = Math.sqrt(dlon * dlon + (c.lat - s.lat) * (c.lat - s.lat)); if (d[i] > mx) mx = d[i]; }
+    if (mx <= 0) return null;
+    for (i = 0; i < n; i++) d[i] = d[i] / mx;
+    V88._sw = { n:n, d:d, org:ti, site:s.n };
+    return V88._sw;
+  }catch(e){ return null; }
+};
+V88.fac = function(k){
+  var sw = V88._sw; if (!sw || sw.n !== V8.centers.length) return 1;
+  var r = V8.rise; if (r >= 0.995) return 1;
+  var f = (r * 1.14 - 0.46 * sw.d[k]) / 0.54;
+  if (f <= 0) return 0.001; if (f >= 1) return 1;
+  return f * f * (3 - 2 * f);
+};
+
+V88.orbit = function(){
+  if (!window.V8 || !V8.map || !V8.mapReady) return;
+  var want = !!(V8.mode === 'cols' && !V8.lite);
+  if (V88.rot === want) return;
+  V88.rot = want;
+  var m = V8.map;
+  try{ if (m.dragRotate){ if (want) m.dragRotate.enable(); else m.dragRotate.disable(); } }catch(e){}
+  try{ if (m.touchZoomRotate){
+    if (want){ if (m.touchZoomRotate.enableRotation) m.touchZoomRotate.enableRotation(); }
+    else if (m.touchZoomRotate.disableRotation) m.touchZoomRotate.disableRotation();
+  } }catch(e){}
+  try{ document.documentElement.classList.toggle('v87orbit', want); }catch(e){}
+};
+
+V88.phrase = function(){
+  try{ var L = (window.V84 && V84.L) ? V84.L[V88.HINT] : null; if (L){ var l = (V84.lang ? V84.lang() : 'en'); return L[l] || L.en; } }catch(e){}
+  return 'right-drag to orbit';
+};
+V88.hint = function(){
+  var at = document.querySelector('#v8legend .v8attr'); if (!at) return;
+  var el = at.querySelector('[data-v87hint]');
+  var on = (V8.mode === 'cols' && !V8.isNarrow());
+  if (!on){ if (el) el.remove(); return; }
+  var txt = V88.phrase(); if (!txt) return;
+  if (!el){ el = document.createElement('span'); el.setAttribute('data-v87hint', '1'); }
+  var want = txt + ' \u00b7 ';
+  if (el.textContent !== want) el.textContent = want;
+  /* sit just before the Esri credit chip so the hint stays clear of the Today pill */
+  var chip = at.querySelector('[data-v87sat]');
+  if (chip){ if (el.nextSibling !== chip) at.insertBefore(el, chip); }
+  else if (el.parentNode !== at) at.appendChild(el);
+};
+
+V88.deco = function(L){
+  var i, g = 0, id;
+  for (i = 0; i < L.length; i++){ id = L[i] && L[i].id; if (V88.GLOW.indexOf(id) >= 0){ g = 1; break; } }
+  if (!g) return;
+  var glow = [];
+  for (i = L.length - 1; i >= 0; i--){ if (V88.GLOW.indexOf(L[i].id) >= 0) glow.unshift(L.splice(i, 1)[0]); }
+  var hi = -1; for (i = 0; i < L.length; i++){ if (L[i].id === 'v8-hov1'){ hi = i; break; } }
+  for (i = 0; i < glow.length; i++){ if (hi >= 0) L.splice(hi + i, 0, glow[i]); else L.push(glow[i]); }
+  if (hi >= 0 && V8.hoverK >= 0 && V8.centers && V8.centers[V8.hoverK] && window.deck && window.deck.ScatterplotLayer){
+    try{
+      var hk = V8.hoverK, dk = window.deck, narrow = V8.isNarrow();
+      L.push(new dk.ScatterplotLayer({ id:'v87-hovtop', data:[V8.centers[hk]],
+        getPosition:function(d){ return [d.lon, d.lat, V8.heightOf(d.k) + 6]; },
+        radiusUnits:'pixels', getRadius: narrow ? 6.5 : 9,
+        filled:false, stroked:true, getLineColor:[255,255,255,245], lineWidthMinPixels:2.1, pickable:false,
+        parameters:{ depthTest:false } }));
+    }catch(e){}
+  }
+};
+
+V88.keys = function(){
+  if (V88._keys || !window.V8 || !V8.stage) return;
+  V88._keys = 1;
+  try{
+    V8.stage.addEventListener('keydown', function(e){
+      if (!V8.map || V8.mode !== 'cols' || !e.shiftKey) return;
+      var k = e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      try{ var b = V8.map.getBearing(); V8.map.easeTo({ bearing: b + (k === 'ArrowLeft' ? -22 : 22), duration: V8.reduce ? 0 : 260 }); }catch(err){}
+    }, true);
+  }catch(e){}
+};
+
+V88.hook = function(){
+  if (V88.hooked || !window.V8 || !window.V87 || !V87.hooked) return;
+  if (typeof V8.deckLayers !== 'function' || typeof V87.add3D !== 'function' || typeof V8.heightOf !== 'function') return;
+  V88.hooked = true;
+  V88.css();
+
+  /* 1 - wave rise from today's best site */
+  V88.makeSw();
+  var oh = V8.heightOf;
+  V8.heightOf = function(k){ var h = oh.apply(this, arguments); if (!V8.rising || V8.reduce) return h; return h * V88.fac(k); };
+  var osr = V8.startRise;
+  V8.startRise = function(){ try{ V88.makeSw(); }catch(e){} return osr.apply(this, arguments); };
+
+  /* 2 - orbit only in 3D */
+  var oenv = V87.envOn;
+  V87.envOn = function(){ var r = oenv.apply(this, arguments); try{ V88.orbit(); }catch(e){} return r; };
+  V88.keys();
+
+  /* 3 - slender pillars in 3D so the gaps + aura read */
+  var ocr = V8.colRadius;
+  V8.colRadius = function(){ var r = ocr.apply(this, arguments); return (V8.mode === 'cols' && !V8.lite) ? r * 0.88 : r; };
+
+  /* 4 - spark tip with the light pulse */
+  var oa = V87.add3D;
+  V87.add3D = function(L, instant){
+    var r = oa.apply(this, arguments);
+    try{
+      var dk = window.deck; if (!dk || !dk.ScatterplotLayer) return r;
+      var at = -1, i; for (i = 0; i < L.length; i++){ if (L[i] && L[i].id === 'v8-colspark'){ at = i; break; } }
+      if (at < 0) return r;
+      L.splice(at, 1);
+      var tr = instant ? 0 : 460, narrow = V8.isNarrow(), layer = V8.layer, sw = V88._sw;
+      var glowN = function(n){ return n * n * Math.sqrt(n); };
+      var norm = function(d){ var n = (V8.norm && V8.norm[d.k]); return (n == null || isNaN(n)) ? 0.5 : Math.max(0, Math.min(1, n)); };
+      var lit = function(d, a){ var c = V8.colorAt(d.k); return [Math.round(c[0] + (255 - c[0]) * 0.42), Math.round(c[1] + (255 - c[1]) * 0.42), Math.round(c[2] + (255 - c[2]) * 0.42), Math.round(a)]; };
+      var wave = function(d){ if (!V88.pulseOn || !sw || sw.n !== V8.centers.length) return 0; return Math.sin(V88.ph * Math.PI * 2 - sw.d[d.k] * 5.2); };
+      var addCap = { blend:true, blendFunc:[770, 1, 770, 1], depthTest:true };
+      L.push(new dk.ScatterplotLayer({ id:'v8-colspark', data:V8.centers,
+        getPosition:function(d){ return [d.lon, d.lat, V8.heightOf(d.k) * 1.08 + 12]; },
+        radiusUnits:'pixels',
+        getRadius:function(d){ var g = glowN(norm(d)), base = (narrow ? 2.6 : 3.2) + (narrow ? 1.6 : 2.4) * g; return Math.max(1.2, base * (1 + 0.34 * wave(d) * (0.35 + 0.65 * g))); },
+        getFillColor:function(d){ var g = glowN(norm(d)), a = (4 + 86 * g) * (1 + 0.22 * wave(d)); if (a < 4) a = 4; if (a > 255) a = 255; return lit(d, a); },
+        filled:true, stroked:false, pickable:false, parameters:addCap,
+        transitions: tr ? { getFillColor:tr, getRadius:tr } : {},
+        updateTriggers:{ getFillColor:[V8.colorTick, layer, V88.tk], getRadius:[V8.colorTick, layer, V88.tk] } }));
+    }catch(e){}
+    return r;
+  };
+
+  /* 5 - glow under the hover ring, crown ring at the column top */
+  var odl = V8.deckLayers;
+  V8.deckLayers = function(o){ var L = odl.apply(this, arguments) || []; try{ V88.deco(L); }catch(e){} return L; };
+
+  /* 6 - pulse never fights a fresh push / transition */
+  var opd = V8.pushDeck;
+  var wpd88 = function(){ V88.lastPush = Date.now(); return opd.apply(this, arguments); };
+  if (opd && opd._v84) wpd88._v84 = 1;
+  V8.pushDeck = wpd88;
+
+  /* 7 - hint line + fade early-out */
+  var oattr = V87.attr;
+  V87.attr = function(){ var r = oattr.apply(this, arguments); try{ V88.hint(); }catch(e){} return r; };
+  var oss = V87.setSat;
+  V87.setSat = function(on){
+    var to = on ? 1 : 0;
+    if (V87.target === to && V87.mix === to && !V87.raf) return;
+    return oss.apply(this, arguments);
+  };
+
+  /* 8 - footer tag */
+  try{
+    var ft = document.querySelector('footer');
+    if (ft && !ft.querySelector('[data-v88f]')) ft.insertAdjacentHTML('beforeend', ' \u00b7 <b data-v88f="1">v8.8</b>: 3D wave rise from the best site, orbit, hover crown, light pulse.');
+  }catch(e){}
+};
+
+V88.pulse = function(){
+  if (!V88.hooked || !window.V87 || !V87.env || !window.V8 || V8.reduce){ V88.pulseOn = false; return; }
+  if (V8.rising || V8._animRaf) return;
+  try{ if (window.V5 && (V5.fPlaying || V5.fMorphAnim)) return; }catch(e){}
+  if (!V8.deckReady || !V8.deckOK || V8.lite) return;
+  try{ if (document.hidden) return; }catch(e){}
+  if (V8.isNarrow && V8.isNarrow()) return;
+  var now = Date.now();
+  if (now - V88.lastPush < 460) return;
+  V88.ph = (now % V88.PULSE) / V88.PULSE;
+  V88.pulseOn = true; V88.tk++;
+  V8.pushDeck({});
+};
+
+V88.tick = function(){
+  if (!V88.hooked){ try{ V88.hook(); }catch(e){} }
+  try{ V88.keys(); }catch(e){}
+  try{ V88.pulse(); }catch(e){}
+};
+
+V88.install = function(){
+  if (V88.ready) return;
+  V88.ready = true;
+  try{ V88.hook(); }catch(e){}
+  V88._iv = setInterval(function(){ try{ V88.tick(); }catch(e){} }, 140);
+  setTimeout(function(){ try{ V88.tick(); }catch(e){} }, 0);
+};
+V88.install();
+
+</script>
+
+<!-- Mwani Atlas v9.1 light relief renderer (v9.0 block, id kept) -->
+<script id="v89js">
+/* ===================== V8.9 / v9.0 — the Relief Renderer (light, no extra library) =====================
+   Replaces the box columns in 3D with one CPU-rendered hillshaded relief texture draped on the
+   existing MapLibre satellite + terrain map through a deck.gl BitmapLayer (deck is already loaded).
+   For every pixel of a 440 x ~690 lattice the 4 nearest live cells are Gaussian-weighted into
+   height (V8.heightOf), value (V8.norm) and colour (V8.colors). A sun light, glass specular, rim,
+   score contours (fwidth-free), coast foam and a blurred glow bloom are baked into an RGBA canvas;
+   two additive Scatterplot layers float ember glows on top. Orbit / zoom / hover / labels / sheet /
+   play / 2035 / wave-rise stay on the native MapLibre + V87 + V88 rails. No Three.js, no extra GL.
+   v9.1 fresh pass: the relief builds with reduced motion too; relief + embers sit UNDER the hover ring;
+   embers shrink with zoom (zoom bucket in updateTriggers + debounced push); warmer sun, cooler shade;
+   lighter coast rim; desktop texture 1152 px; pending zoom pushes cancel when 3D is left. */
+var V89 = { ver:'9.1', ready:false, hooked:false, built:false, failed:false, on:false, loading:false,
+  GW:0, GH:0, K:4, idx:null, wr:null, feat:null, H:null, V:null, CR:null, CG:null, CB:null, FA:null,
+  small:null, sctx:null, imgd:null, outs:null, canvases:[null,null], cvIdx:0, img:null, _blur:true,
+  Wc:0, Hc:0, lon0:0, lon1:0, lat0:0, lat1:0, lonC:0, latC:0, mx:0, my:0, pxM:0, bnd:null, bndC:null,
+  _tk:-1, _lastMs:0, _need:true, _iv:0, _pf:0, lut:null, _lin:null, _hf:null, _got:null,
+  HMAX:5450, HINT:'drag to orbit · scroll to zoom', _stats:null,
+  OLD:['v8-col','v8-colhalo','v8-colcore','v8-colaura','v8-colspark','v87-hovtop'] };
+
+try{
+  if (window.V84 && V84.L && !V84.L[V89.HINT]) V84.L[V89.HINT] = {
+    en:'drag to orbit · scroll to zoom', sw:'buruta kuzungusha · skroli kukuza', fr:'glisser pour pivoter · molette pour zoomer',
+    de:'ziehen zum Drehen · Scrollen zum Zoomen', it:'trascina per ruotare · rotella per zoomare',
+    es:'arrastra para girar · rueda para acercar', pt:'arraste para rodar · roda para ampliar',
+    ar:'اسحب للدوران · عجلة الفأرة للتكبير', ru:'тяните, чтобы вращать · колесо — масштаб', zh:'拖动旋转 · 滚轮缩放',
+    hi:'घुमाने के लिए खींचें · ज़ूम के लिए स्क्रॉल', tr:'döndürmek için sürükle · yakınlaşmak için kaydır',
+    nl:'sleep om te draaien · scroll om te zoomen', id:'seret untuk memutar · gulir untuk zoom',
+    ja:'ドラッグで回転 · ホイールでズーム', ko:'드래그로 회전 · 스크롤로 확대' };
+}catch(e){}
+
+V89.css = function(){
+  if (document.getElementById('v89css')) return;
+  try{
+    var st=document.createElement('style'); st.id='v89css';
+    st.textContent =
+      'html.v89on .v8map::after{background:radial-gradient(120% 95% at 50% 42%,rgba(3,24,30,0) 55%,rgba(1,13,18,.42) 100%)}' +
+      'html.v89on .v8attr [data-v89r]{font-style:italic;opacity:.9}' +
+      'html.v89on .v8mode[data-v8mode="cols"].on{box-shadow:0 0 0 1px rgba(255,214,122,.55),0 8px 22px -8px rgba(255,178,70,.9),inset 0 1px 0 rgba(255,255,255,.55)}';
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+V89.hasGL = function(){
+  try{ var c=document.createElement('canvas'); var g=c.getContext('webgl2')||c.getContext('webgl');
+    return !!(g && typeof g.createShader==='function' && typeof g.getParameter==='function'); }catch(e){ return false; }
+};
+V89.lang = function(){ try{ return (window.V5 && V5.lang) || 'en'; }catch(e){ return 'en'; } };
+V89.phrase = function(){
+  try{ var L=(window.V84 && V84.L) ? V84.L[V89.HINT] : null; if (L){ var l=V89.lang(); return L[l]||L.en; } }catch(e){}
+  return 'drag to orbit · scroll to zoom';
+};
+
+/* ================= BUILD: weights on a lattice (4-nearest cells, Gaussian, feather) ================= */
+V89.build = function(){
+  var cs=V8.centers, n=cs.length, g=DATA.g, step=g.step||0.025, narrow=V8.isNarrow(), i, j, k;
+  var lonMin=1e9, lonMax=-1e9, latMin=1e9, latMax=-1e9;
+  for (i=0;i<n;i++){ var c=cs[i]; if(c.lon<lonMin)lonMin=c.lon; if(c.lon>lonMax)lonMax=c.lon; if(c.lat<latMin)latMin=c.lat; if(c.lat>latMax)latMax=c.lat; }
+  var pad=1.45*step;
+  V89.lon0=lonMin-pad; V89.lon1=lonMax+pad; V89.lat0=latMin-pad; V89.lat1=latMax+pad;
+  V89.lonC=(lonMin+lonMax)/2; V89.latC=(latMin+latMax)/2;
+  V89.mx=111320*Math.cos(V89.latC*Math.PI/180); V89.my=110540;
+  var wM=(V89.lon1-V89.lon0)*V89.mx, hM=(V89.lat1-V89.lat0)*V89.my, asp=hM/wM;
+  var GW=narrow?256:404, GH=Math.round(GW*asp);
+  V89.GW=GW; V89.GH=GH; V89.pxM=wM/(GW-1);
+  V89.Wc=narrow?760:1152; V89.Hc=Math.round(V89.Wc*asp);
+  V89.bnd=[V89.lon0, V89.lat0, V89.lon1, V89.lat1];
+  V89.bndC=[[V89.lon0,V89.lat1],[V89.lon1,V89.lat1],[V89.lon1,V89.lat0],[V89.lon0,V89.lat0]];
+
+  /* lattice map: cell col/row -> cell index k */
+  var map={}, cells=g.cells;
+  for (k=0;k<cells.length;k++){ map[cells[k][0]*10000+cells[k][1]]=k; }
+  var N=GW*GH, K=4, idx=new Int16Array(N*K), wr=new Float32Array(N*K), feat=new Float32Array(N);
+  var sig=0.62*step*V89.my, sig2=sig*sig;
+  var bd=[1e18,1e18,1e18,1e18], bi=[-1,-1,-1,-1], b, q, dc, dr, kk;
+  var lon0g=g.lon0, lat0g=g.lat0;
+  for (j=0;j<GH;j++){
+    var lat=V89.lat1-(V89.lat1-V89.lat0)*j/(GH-1);
+    var row0=Math.round((lat-lat0g)/step);
+    for (i=0;i<GW;i++){
+      var lon=V89.lon0+(V89.lon1-V89.lon0)*i/(GW-1), p=j*GW+i;
+      var col0=Math.round((lon-lon0g)/step);
+      for (kk=0;kk<4;kk++){ bd[kk]=1e18; bi[kk]=-1; }
+      for (dc=-2;dc<=2;dc++) for (dr=-2;dr<=2;dr++){
+        var ci=map[(col0+dc)*10000+(row0+dr)]; if (ci===undefined) continue;
+        var cc=cs[ci], dx=(lon-cc.lon)*V89.mx, dy=(lat-cc.lat)*V89.my, d2=dx*dx+dy*dy;
+        if (d2<bd[3]){
+          q=3; while(q>0 && bd[q-1]>d2){ bd[q]=bd[q-1]; bi[q]=bi[q-1]; q--; }
+          bd[q]=d2; bi[q]=ci;
+        }
+      }
+      var base=p*4, any=0;
+      for (kk=0;kk<4;kk++){ idx[base+kk]=bi[kk]; var w=(bi[kk]>=0)?Math.exp(-bd[kk]/sig2):0; wr[base+kk]=w; if (w>0) any=1; }
+      var dmin=Math.sqrt(bd[0]);
+      var t=(1.14*step*V89.my-dmin)/(0.52*step*V89.my); t=t<0?0:t>1?1:t;
+      feat[p]=(any && bi[0]>=0) ? t*t*(3-2*t) : 0;
+    }
+  }
+  V89.idx=idx; V89.wr=wr; V89.feat=feat;
+  V89.H=new Float32Array(N); V89.V=new Float32Array(N);
+  V89.CR=new Float32Array(N); V89.CG=new Float32Array(N); V89.CB=new Float32Array(N); V89.FA=feat;
+  V89._lin=new Float32Array(n*3); V89._hf=new Float32Array(n);
+
+  /* canvases + ImageData */
+  V89.small=document.createElement('canvas'); V89.small.width=GW; V89.small.height=GH;
+  V89.sctx=V89.small.getContext('2d');
+  V89.shCv=document.createElement('canvas'); V89.shCv.width=GW; V89.shCv.height=GH;
+  V89.sctx2=V89.shCv.getContext('2d');
+  V89.imgd=V89.sctx.createImageData(GW,GH);
+  V89.outs=new Uint8ClampedArray(V89.imgd.data.buffer);
+  for (i=0;i<2;i++){ var cv=document.createElement('canvas'); cv.width=V89.Wc; cv.height=V89.Hc; V89.canvases[i]=cv; }
+
+  /* sRGB LUT: linear [0, 4) -> byte */
+  var lut=new Uint8Array(2048);
+  for (i=0;i<2048;i++){ var x=i/512, s=(x<=0.0031308)?x*12.92:1.055*Math.pow(Math.min(x,1),1/2.4)-0.055; lut[i]=Math.max(0,Math.min(255,Math.round(s*255))); }
+  V89.lut=lut;
+};
+
+/* ================= RENDER: live state -> shaded RGBA canvas (ping-pong) ================= */
+V89.render = function(quick){
+  if (!V89.built) return;
+  var t0=(window.performance&&performance.now)?performance.now():Date.now();
+  var n=V8.centers.length, L=V8.layer||'score', unit=(V8.heightUnit?V8.heightUnit(L):3300)||3300, k, i, j, p, kk;
+  var lin=V89._lin, hf=V89._hf, N=V8.norm||[], i0;
+  for (k=0;k<n;k++){
+    var c=V8.colorAt(k);
+    lin[k*3]=Math.pow(c[0]/255,2.15); lin[k*3+1]=Math.pow(c[1]/255,2.15); lin[k*3+2]=Math.pow(c[2]/255,2.15);
+    var hv=V8.heightOf(k)/unit; hf[k]=hv>0?hv:0;
+  }
+  var GW=V89.GW, GH=V89.GH, idx=V89.idx, wr=V89.wr, feat=V89.feat;
+  var H=V89.H, V=V89.V, CR=V89.CR, CG=V89.CG, CB=V89.CB, HMAX=V89.HMAX;
+  /* pass 1: heights, values, colours per lattice sample (precomputed trig tables) */
+  var lonSpan=V89.lon1-V89.lon0, latSpan=V89.lat1-V89.lat0, tr1=V89._tr1||(V89._tr1={sI:null,s2I:null,c2I:null});
+  if (!tr1.sI || tr1.sI.length!==GW){ tr1.sI=new Float32Array(GW); tr1.s2I=new Float32Array(GW); tr1.c2I=new Float32Array(GW);
+    for (i=0;i<GW;i++){ var nx0=(V89.lon0+lonSpan*i/(GW-1)-V89.lonC);
+      tr1.sI[i]=Math.sin(nx0*57.0+1.3); tr1.s2I[i]=Math.sin(nx0*113.0+2.1); tr1.c2I[i]=Math.cos(nx0*113.0+2.1); } }
+  for (j=0;j<GH;j++){
+    var latv=V89.lat1-latSpan*j/(GH-1), nz0=-(latv-V89.latC);
+    var cJ=Math.cos(nz0*41.0+0.6), sJ=Math.sin(nz0*97.0), cJ2=Math.cos(nz0*97.0);
+    for (i=0;i<GW;i++){
+      p=j*GW+i;
+      var base=p*4, sw=0, sh=0, sr=0, sg=0, sb=0, sv=0, w2, ci;
+      for (kk=0;kk<4;kk++){ w2=wr[base+kk]; if (w2<=0) continue; ci=idx[base+kk];
+        sw+=w2; sh+=w2*hf[ci]; sr+=w2*lin[ci*3]; sg+=w2*lin[ci*3+1]; sb+=w2*lin[ci*3+2]; sv+=w2*(N[ci]||0); }
+      var f=feat[p];
+      if (sw>1e-9 && f>0){
+        var q=sh/sw; if (q<0) q=0;
+        var mi=f*(230*(tr1.sI[i]*cJ)+150*(tr1.s2I[i]*cJ2-tr1.c2I[i]*sJ));
+        H[p]=f*(150+HMAX*(q>1.25?1.25:q)*Math.sqrt(Math.sqrt(q)))+mi;
+        V[p]=sv/sw; CR[p]=sr/sw; CG[p]=sg/sw; CB[p]=sb/sw;
+      } else { H[p]=0; V[p]=0; CR[p]=0.03; CG[p]=0.10; CB[p]=0.13; }
+    }
+  }
+  /* pass 2: light, specular, rim, emissive, contours, coast glow -> bytes */
+  var out=V89.outs, lut=V89.lut;
+  var KX=0.54/V89.pxM;
+  var LX=-0.68, LY=0.37, LZ=-0.63; var ll=Math.sqrt(LX*LX+LY*LY+LZ*LZ); LX/=ll; LY/=ll; LZ/=ll;
+  var VX=0.16, VY=0.88, VZ=0.44; var vl=Math.sqrt(VX*VX+VY*VY+VZ*VZ); VX/=vl; VY/=vl; VZ/=vl;
+  var HX=LX+VX, HY=LY+VY, HZ=LZ+VZ; var hl=Math.sqrt(HX*HX+HY*HY+HZ*HZ); HX/=hl; HY/=hl; HZ/=hl;
+  for (j=0;j<GH;j++){
+    var jU=j>0?1:0, jD=j<GH-1?1:0, jden=(jU&&jD)?0.5:1, up=jU*GW, dn=jD*GW;
+    for (i=0;i<GW;i++){
+      p=j*GW+i; var o=p*4;
+      var f=feat[p];
+      if (f<=0.002){ out[o+3]=0; continue; }
+      var iL=i>0?1:0, iR=i<GW-1?1:0, iden=(iL&&iR)?0.5:1;
+      var yl=H[p-iL], yr=H[p+iR], yu=H[p-up], yd=H[p+dn];
+      var gx=(yr-yl)*iden*KX, gy=(yd-yu)*jden*KX;
+      var nx=-gx, ny=1, nz=-gy, inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz);
+      var ndl=(nx*LX+nz*LZ+LY)*inv; if (ndl<0) ndl=0;
+      var wrap=0.15+1.02*ndl;
+      var ndh=(nx*HX+nz*HZ+HY)*inv; var sp=0;
+      if (ndh>0.55){ var x2=ndh*ndh, x4=x2*x2, x8=x4*x4, x16=x8*x8, x32=x16*x16; sp=x32*x4*x2*1.35; }
+      var rim=1-inv; rim=rim*rim*1.62; if (rim>1) rim=1;
+      var v=V[p]; if (v<0) v=0; if (v>1) v=1;
+      var vs=Math.sqrt(v), em=v*Math.sqrt(vs)*0.36;
+      var sh=1-ndl, steep=1-inv;
+      var avgN=(yl+yr+yu+yd)*0.25, ao=1+Math.max(-0.22,Math.min(0.22,(H[p]-avgN)*0.00042));
+      var br=CR[p], bg=CG[p], bb=CB[p];
+      var sp2=sp+steep*ndl*0.36;
+      var lr=(br*(wrap+em)*1.05+sp2*1.10+rim*(br*0.52+0.48*0.70)*0.80+sh*0.020)*ao;
+      var lg=(bg*(wrap+em)*1.00+sp2*0.94+rim*(bg*0.52+0.48*0.92)*0.80+sh*0.030)*ao;
+      var lb=(bb*(wrap+em)*0.94+sp2*0.78+rim*(bb*0.52+0.48*1.00)*0.80+sh*0.052)*ao;
+      /* contour band at every 10% of value */
+      var lv=v*10, dc=lv-Math.round(lv); if (dc<0) dc=-dc;
+      var vx=V[p+iR]-V[p-iL], vy=V[p+dn]-V[p-up];
+      var fw=(vx>0?vx:-vx)*iden+(vy>0?vy:-vy)*jden+0.012;
+      var line=1-dc/(fw*1.12); if (line>0){ if (line>1) line=1; lr=lr*(1-0.60*line)+0.055*line; lg=lg*(1-0.60*line)+0.105*line; lb=lb*(1-0.60*line)+0.115*line; }
+      /* coast light: soft pale rim where the shelf dives into the sea */
+      if (f<0.42){ var cf=(0.42-f)/0.42; lr+=cf*0.075; lg+=cf*0.125; lb+=cf*0.145; }
+      var ix=(lr*512)|0; if (ix<0) ix=0; if (ix>2047) ix=2047; out[o]=lut[ix];
+      ix=(lg*512)|0; if (ix<0) ix=0; if (ix>2047) ix=2047; out[o+1]=lut[ix];
+      ix=(lb*512)|0; if (ix<0) ix=0; if (ix>2047) ix=2047; out[o+2]=lut[ix];
+      var al=f*3.2; if (al>1) al=1; al=al*al*(3-2*al); al=0.94*al+0.06*f;
+      out[o+3]=Math.round(252*al);
+    }
+  }
+  var t1=(window.performance&&performance.now)?performance.now():Date.now();
+  if (V89.sctx) V89.sctx.putImageData(V89.imgd, 0, 0);
+  /* shadow silhouette (same alpha, inked dark) for the emboss drop shadow */
+  try{
+    var sc=V89.sctx2;
+    if (sc){ sc.setTransform(1,0,0,1,0,0); sc.globalCompositeOperation='source-over'; sc.clearRect(0,0,GW,GH); sc.drawImage(V89.small,0,0);
+      sc.globalCompositeOperation='source-in'; sc.fillStyle='#02141c'; sc.fillRect(0,0,GW,GH); sc.globalCompositeOperation='source-over'; }
+  }catch(e){}
+  var bc=V89.canvases[1-V89.cvIdx] ? V89.canvases[1-V89.cvIdx].getContext('2d') : null;
+  if (bc){
+    bc.setTransform(1,0,0,1,0,0); bc.globalCompositeOperation='source-over'; bc.globalAlpha=1;
+    bc.clearRect(0,0,V89.Wc,V89.Hc);
+    bc.imageSmoothingEnabled=true; try{ bc.imageSmoothingQuality='high'; }catch(e){}
+    if (V89._blur && !quick && ('filter' in bc)){
+      try{
+        var shx=Math.max(2,Math.round(V89.Wc*0.0045)), shy=Math.max(2,Math.round(V89.Wc*0.006));
+        bc.filter='blur('+Math.max(2,Math.round(V89.Wc*0.0075))+'px)';
+        bc.globalAlpha=0.52; bc.drawImage(V89.shCv, shx, shy, V89.Wc, V89.Hc);
+        bc.filter='blur('+Math.max(2,Math.round(V89.Wc*0.013))+'px)';
+        bc.globalAlpha=0.62; bc.drawImage(V89.small, 0, 0, V89.Wc, V89.Hc);
+      }catch(e){ V89._blur=false; }
+      try{ bc.filter='none'; }catch(e){}
+    }
+    bc.globalAlpha=1; bc.drawImage(V89.small, 0, 0, V89.Wc, V89.Hc);
+    V89.cvIdx=1-V89.cvIdx; V89.img=V89.canvases[V89.cvIdx];
+  }
+  V89._tk=V8.colorTick; V89._need=false;
+  var t2=(window.performance&&performance.now)?performance.now():Date.now();
+  V89._stats={ ms:Math.round(t2-t0), pass:Math.round(t1-t0), comp:Math.round(t2-t1), gw:GW, gh:GH, wc:V89.Wc, hc:V89.Hc };
+};
+/* ================= deck.gl layers: swap boxes for the relief + embers ================= */
+V89.emberColA = function(d){
+  var c=V8.colorAt(d.k), nn=V8.norm&&V8.norm[d.k]; nn=(nn==null||isNaN(nn))?0:Math.max(0,Math.min(1,nn));
+  return [Math.min(255,c[0]+52), Math.min(255,c[1]+52), Math.min(255,c[2]+52), Math.round(9+30*nn)];
+};
+V89.emberColB = function(d){
+  var c=V8.colorAt(d.k), nn=V8.norm&&V8.norm[d.k]; nn=(nn==null||isNaN(nn))?0:Math.max(0,Math.min(1,nn));
+  var b=Math.pow(nn,1.55);
+  return [Math.round(c[0]+(255-c[0])*0.45), Math.round(c[1]+(255-c[1])*0.45), Math.round(c[2]+(255-c[2])*0.45), Math.round(34+168*b)];
+};
+V89.pulseN = function(d){
+  try{
+    if (!V88 || !V88.pulseOn) return 1;
+    var sw=V88._sw; if (sw && sw.n===V8.centers.length) return 1+0.30*Math.sin(V88.ph*Math.PI*2 - sw.d[d.k]*5.2);
+    return 1;
+  }catch(e){ return 1; }
+};
+V89.zb = function(){
+  try{ var z=(window.V8&&V8.map&&V8.mapReady)?V8.map.getZoom():9.34; if (!(z>0)) z=9.34; if (z<7.6) z=7.6; if (z>12.4) z=12.4; return Math.round(z*8)/8; }catch(e){ return 9.375; }
+};
+V89.zfac = function(zb){ var f=Math.pow(2, 9.34-(zb||9.34)); if (f<0.42) f=0.42; if (f>1.18) f=1.18; return f; };
+V89.zTick = function(){
+  try{
+    if (!V89.on || !V8.map || !V8.mapReady) return;
+    var zb=V89.zb(); if (zb===V89._zb) return;
+    if (V89._zt) clearTimeout(V89._zt);
+    V89._zt=setTimeout(function(){ V89._zt=0; try{ if (V89.on) V8.pushDeck({ instant:true }); }catch(e){} }, 130);
+  }catch(e){}
+};
+V89.swap = function(L, o){
+  var out=[], i;
+  for (i=0;i<L.length;i++){ var id=L[i]&&L[i].id; if (V89.OLD.indexOf(id)<0 && id!=='v8-hov1' && id!=='v8-hov2') out.push(L[i]); }
+  var now=(window.performance&&performance.now)?performance.now():Date.now();
+  var anim=!!(V8.rising || V8.anim);
+  if ((V89._need || V89._tk!==V8.colorTick) && (!anim || V89._need || (now-V89._lastMs)>=46)){
+    try{ V89.render(anim && !V89._need); }catch(e){ if (!V89._rerr){ V89._rerr=1; try{ console.warn('V89 render', e && e.message); }catch(_e){} } }
+    V89._lastMs=now;
+  }
+  var dk=window.deck, extra=[], zb=V89.zb(), zf=V89.zfac(zb);
+  V89._zb=zb;
+  if (dk && dk.BitmapLayer && V89.img && V89.bnd){
+    extra.push(new dk.BitmapLayer({ id:'v89-relief', image:V89.img, bounds:V89.bnd, opacity:1, transparent:true,
+      pickable:false, parameters:{ depthTest:false, depthCompare:'always', depthWriteEnabled:false, depthWrite:false } }));
+  }
+  if (dk && dk.ScatterplotLayer && V8.centers){
+    var add={ blend:true, blendFunc:[770,1,770,1], depthTest:false, depthCompare:'always', depthWriteEnabled:false };
+    var layer=V8.layer, tk=(window.V88&&V88.tk)||0;
+    var norm=function(d){ var nn=V8.norm&&V8.norm[d.k]; return (nn==null||isNaN(nn))?0:Math.max(0,Math.min(1,nn)); };
+    extra.push(new dk.ScatterplotLayer({ id:'v89-emberA', data:V8.centers,
+      getPosition:function(d){ return [d.lon, d.lat]; }, radiusUnits:'meters',
+      getRadius:function(d){ return (1380 + 3050*norm(d)) * zf * V89.pulseN(d); },
+      getFillColor:V89.emberColA, filled:true, stroked:false, pickable:false, opacity:1, parameters:add,
+      transitions:{}, updateTriggers:{ getRadius:[V8.colorTick, layer, tk, zb], getFillColor:[V8.colorTick, layer] } }));
+    extra.push(new dk.ScatterplotLayer({ id:'v89-emberB', data:V8.centers,
+      getPosition:function(d){ return [d.lon, d.lat]; }, radiusUnits:'meters',
+      getRadius:function(d){ var nn=norm(d); return (300 + 840*Math.pow(nn,1.35)) * zf * V89.pulseN(d); },
+      getFillColor:V89.emberColB, filled:true, stroked:false, pickable:false, opacity:1, parameters:add,
+      transitions:{}, updateTriggers:{ getRadius:[V8.colorTick, layer, tk, zb], getFillColor:[V8.colorTick, layer] } }));
+  }
+  /* relief + embers sit UNDER the hover ring so the ring stays crisp on top of the texture */
+  var hi=-1; for (i=0;i<out.length;i++){ if (out[i] && out[i].id==='v8-hov1'){ hi=i; break; } }
+  if (hi<0){ for (i=0;i<extra.length;i++) out.push(extra[i]); }
+  else { for (i=0;i<extra.length;i++) out.splice(hi+i, 0, extra[i]); }
+  /* the hover ring, rebuilt here with the v9 depth params so terrain never clips it after a zoom */
+  if (dk && dk.ScatterplotLayer && V8.hoverK>=0 && V8.centers && V8.centers[V8.hoverK] && V8.centers[V8.hoverK].k===V8.hoverK){
+    var hc=V8.centers[V8.hoverK];
+    var hpar={ depthTest:false, depthCompare:'always', depthWriteEnabled:false };
+    out.push(new dk.ScatterplotLayer({ id:'v89-hov1', data:[hc], getPosition:function(d){ return [d.lon,d.lat]; }, radiusUnits:'pixels', getRadius:13.2, filled:false, stroked:true, getLineColor:[4,28,34,210], lineWidthMinPixels:4.4, pickable:false, parameters:hpar }));
+    out.push(new dk.ScatterplotLayer({ id:'v89-hov2', data:[hc], getPosition:function(d){ return [d.lon,d.lat]; }, radiusUnits:'pixels', getRadius:12, filled:false, stroked:true, getLineColor:[255,255,255,245], lineWidthMinPixels:2.1, pickable:false, parameters:hpar }));
+  }
+  V89.lastIds=''; for (i=0;i<out.length;i++){ V89.lastIds+=(i?',':'')+(out[i]&&out[i].id); }
+  return out;
+};
+
+/* ================= state sync ================= */
+V89.want = function(){
+  return !!(V89.built && V8.ready && V8.deckOK && V8.deckReady && V8.mode==='cols' && !V8.lite && !V8.deckFailed);
+};
+V89.sync = function(){
+  if (!V89.built) return;
+  var want=V89.want();
+  if (want===V89.on) return;
+  V89.on=want;
+  try{ document.documentElement.classList.toggle('v89on', want); document.documentElement.classList.toggle('v89reduced', !!V8.reduce); }catch(e){}
+  if (want){
+    V89._need=true;
+    try{ V8.pushDeck({instant:true}); }catch(e){}
+  }else{
+    try{ if (V89._zt){ clearTimeout(V89._zt); V89._zt=0; } }catch(e){}
+    try{ if (V8.overlay && V8.deckOK && V8.ready) V8.pushDeck({instant:true}); }catch(e){}
+  }
+  try{ if (window.V87 && V87.attr) V87.attr(); }catch(e){}
+};
+V89.ensure = function(){
+  if (V89.built || V89.failed) return;
+  if (!window.V8 || !V8.ready || V8.lite || !V8.centers || !V8.vals) return;
+  if (!V89.hasGL()){ V89.failed=true; return; }
+  V89.loading=true;
+  try{ V89.build(); V89.built=true; V89.ready=true; V89.loading=false; V89._need=true; V89.sync(); }
+  catch(err){ V89.loading=false; V89.failed=true; try{ console.warn('V89 build failed', err && (err.message||err)); }catch(e){} }
+};
+
+/* ================= hooks ================= */
+V89.hook = function(){
+  if (V89.hooked || !window.V8 || typeof V87==='undefined' || typeof V88==='undefined') return;
+  V89.hooked=true;
+  V89.css();
+
+  /* legend hint phrase */
+  var oph=V88.phrase; V88.phrase=function(){ if (V89.on) return V89.phrase(); return oph.apply(this, arguments); };
+
+  /* keep the relief in step on every mode switch */
+  var oenv=V87.envOn;
+  V87.envOn=function(){ var r=oenv.apply(this, arguments); try{ V89.sync(); }catch(e){} return r; };
+
+  /* hover: nearest shelf cell within ~2 cells (the bitmap itself is not pickable) */
+  var onc=V8.nearCellAt;
+  V8.nearCellAt=function(lon, lat, pt){
+    if (V89.on){
+      try{
+        var k=V73.nearestK(lon, lat), inf=(k>=0)?V73.cells[k]:null;
+        if (inf){ var dd=V73.km(lat, lon, inf.lat, inf.lon), lim=((DATA.g.step||0.025)*111)*2.1; return dd<=lim ? k : -1; }
+      }catch(e){}
+      return -1;
+    }
+    return onc.apply(this, arguments);
+  };
+
+  /* deck hover must not clear our nearest-cell hover while the relief is on (nothing is pickable) */
+  var odh=V8.deckHover;
+  V8.deckHover=function(info){
+    if (V89.on){ if (info && info.object){ var o=info.object, k2=(o.properties&&o.properties.k!=null)?o.properties.k:o.k; if (k2!=null){ V8.setHover(k2); return; } } return; }
+    return odh.apply(this, arguments);
+  };
+
+  /* site names on in 3D, and a closer camera */
+  var ooz=V8.onZoom;
+  V8.onZoom=function(){ var r=ooz.apply(this, arguments); try{ if (V8.mode==='cols' && !V8.lite && V8.mapEl) V8.mapEl.classList.add('zoomed'); }catch(e){} try{ V89.zTick(); }catch(e){} return r; };
+  var ocm=V8.camForMode;
+  V8.camForMode=function(mode){
+    var r=ocm.apply(this, arguments);
+    try{
+      if (mode==='cols' && V8.map && V8.mapReady && !V8.lite){
+        var tz=Math.max(V8.map.getZoom(), V8.isNarrow()?9.04:9.34);
+        setTimeout(function(){ try{ if (V8.mode==='cols' && !V8.lite && V8.map && V8.mapReady) V8.map.easeTo({ zoom:tz, pitch:58, duration:V8.reduce?0:820, essential:true }); }catch(e){} }, 40);
+      }
+    }catch(e){}
+    return r;
+  };
+
+  /* deck layers: swap box columns for the shaded relief when active (last wrapper wins) */
+  var odl=V8.deckLayers;
+  V8.deckLayers=function(o){
+    var L=odl.apply(this, arguments)||[];
+    try{ if (V89.on && V8.mode==='cols' && !V8.lite) L=V89.swap(L, o||{}); }catch(e){}
+    return L;
+  };
+
+  /* footer */
+  try{
+    var ft=document.querySelector('footer');
+    if (ft && !ft.querySelector('[data-v89f]')) ft.insertAdjacentHTML('beforeend', ' \u00b7 <b data-v89f="1">v9.1</b>: 3D relief renderer — hillshaded shelf, zoom-aware embers, hover on top, reduced-motion safe (v9.0 base, light: no extra library).');
+  }catch(e){}
+};
+
+V89.tick = function(){
+  try{ if (!V89.hooked) V89.hook(); }catch(e){}
+  if (!window.V8 || !V8.ready || V8.failed || V89.failed) return;
+  try{
+    if (!V89.built){
+      if (V8.lite || V8.deckFailed) return;
+      var in3=V8.mode==='cols' && V8.deckOK && V8.deckReady;
+      if (in3 || (V89._pf && V8.mapReady && V8.deckReady && V8.deckOK)) V89.ensure();
+      return;
+    }
+    V89.sync();
+  }catch(e){}
+};
+
+V89.install = function(){
+  if (V89._iv) return;
+  try{ V89.hook(); }catch(e){}
+  V89._iv=setInterval(function(){ try{ V89.tick(); }catch(e){} }, 240);
+  setTimeout(function(){ try{ V89.tick(); }catch(e){} }, 30);
+  var wait=function(n){
+    if (!window.V8 || !V8.ready || V8.lite){ if ((n||0)<40) setTimeout(function(){ wait((n||0)+1); }, 350); return; }
+    try{ if (V8.mapReady && V8.deckReady && V8.deckOK){ V89._pf=1; V89.tick(); } else setTimeout(function(){ wait((n||0)+1); }, 400); }catch(e){}
+  };
+  setTimeout(function(){ wait(0); }, 1200);
+};
+V89.install();
+
+</script>
+<script id="v92js">
+/* ===================== V9.2 — STORY: the island's year in five acts (3D parked) =====================
+   The "3D" chip becomes Story. V8.applyMode('cols'), keyboard 3 and ?view=cols all route to V92.start().
+   Story drives the existing motion state (V5.fPos / V5.fMorph) + V8.refresh, so every colour and
+   every value still comes from the same atlas functions: scoreF, v5cellVal, V5.fDom. */
+var V92 = { ver:'9.2', built:false, on:false, playing:true, t:0, act:-1, speed:1, voice:false,
+            raf:0, last:0, ui:null, segs:null, _capT:0, _iv:0, _hooked:false, _deep:0, _first:0 };
+
+V92.ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.9" y="3.3" width="12.2" height="9.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.7 5.9l3.9 2.1-3.9 2.1z" fill="currentColor"/></svg>';
+V92.PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.6l8 5.4-8 5.4z" fill="currentColor"/></svg>';
+V92.PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.4" y="2.5" width="3.3" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.3" height="11" rx="1" fill="currentColor"/></svg>';
+V92.VOICE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 6.2h2.6l3-2.6v8.8l-3-2.6H2.6z" fill="currentColor"/><path d="M10.4 5.4c1 .8 1 4.4 0 5.2M12.3 3.9c2 1.6 2 6.6 0 8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+V92.ACTS = [
+  { n:1, a:0,    b:3,    dur:5.6, cam:{ c:[39.300,-6.075], z:9.06, p:12, br:-6, wide:1 } },
+  { n:2, a:3,    b:5,    dur:3.8, cam:{ c:[39.455,-6.330], z:9.72, p:26, br:-18 } },
+  { n:3, a:5,    b:9,    dur:5.4, cam:{ c:[39.435,-6.060], z:9.42, p:22, br:16 } },
+  { n:4, a:9,    b:11.4, dur:4.4, cam:{ c:[39.235,-6.200], z:9.66, p:22, br:8 } },
+  { n:5, a:11.4, b:11.4, dur:4.8, morph:1, cam:{ c:[39.300,-6.075], z:8.96, p:0, br:0, wide:1 } }
+];
+V92.TOTAL = 0; for (var _v92i=0; _v92i<V92.ACTS.length; _v92i++) V92.TOTAL += V92.ACTS[_v92i].dur;
+V92.SPEEDS = [1, 1.5, 2];
+
+V92.D = {
+ en:{ story:'Story',
+  a1t:'Kaskazi — the calm season',
+  a1l:'The north-east monsoon eases the sea. Warm, clear water — the west and south-west shelf is at its best.',
+  a2t:'Masika — the long rains',
+  a2l:'Rain, runoff and swell: the water clouds and the south-east coast falls to its lowest scores.',
+  a3t:'Kusi — the swell season',
+  a3l:'The south-east monsoon drives waves onto the east coast. Farm the sheltered lee and deeper lines.',
+  a4t:'The second season',
+  a4l:'The sea calms again. October to December is the best window of the year.',
+  a5t:'2035 — the stress test',
+  a5l:'+1.2 °C sea, +10 % waves, +15 % rain. Watch the shelf shrink to its west and south-west strongholds.',
+  mean:'mean', best:'best', pause:'Pause', play:'Play', restart:'Restart', exit:'Exit', voice:'Voice', speed:'Speed' },
+ sw:{ story:'Hadithi',
+  a1t:'Kaskazi — msimu tulivu',
+  a1l:'Kaskazi hupunguza mawimbi. Maji ya joto na usafi — ukanda wa magharibi na kusini-magharibi ni bora zaidi.',
+  a2t:'Masika — mvua kubwa',
+  a2l:'Mvua, mtiririko na mawimbi: maji yanapata kiza na pwani ya kusini-mashariki inashuka hadi alama za chini.',
+  a3t:'Kusi — msimu wa mawimbi',
+  a3l:'Kusi huvuma mawimbi kuelekea pwani ya mashariki. Lima upande wa kivuli na mistari ya kina zaidi.',
+  a4t:'Msimu wa pili',
+  a4l:'Bahari inatulia tena. Oktoba hadi Desemba ni dirisha bora la mwaka.',
+  a5t:'2035 — jaribio la mkazo',
+  a5l:'+1.2 °C bahari, +10 % mawimbi, +15 % mvua. Tazama ukanda unavyobaki na ngome za magharibi na kusini-magharibi.',
+  mean:'wastani', best:'bora', pause:'Simamisha', play:'Cheza', restart:'Anza upya', exit:'Toka', voice:'Sauti', speed:'Kasi' },
+ fr:{ story:"Récit",
+  a1t:"Kaskazi — la saison calme",
+  a1l:"La mousson du nord-est apaise la mer. Une eau chaude et claire — le plateau ouest et sud-ouest est au meilleur.",
+  a2t:"Masika — les longues pluies",
+  a2l:"Pluie, ruissellement et houle : l'eau se trouble et la côte sud-est tombe au plus bas.",
+  a3t:"Kusi — la saison de la houle",
+  a3l:"La mousson du sud-est pousse les vagues sur la côte est. Travaillez le côté abrité et les lignes plus profondes.",
+  a4t:"La seconde saison",
+  a4l:"La mer s'apaise de nouveau. D'octobre à décembre s'ouvre la meilleure fenêtre de l'année.",
+  a5t:"2035 — le test de résistance",
+  a5l:"+1,2 °C de mer, +10 % de vagues, +15 % de pluie. Regardez le plateau se réduire à ses bastions ouest et sud-ouest.",
+  mean:'moyenne', best:'meilleur', pause:'Pause', play:'Lire', restart:'Relancer', exit:'Quitter', voice:'Voix', speed:'Vitesse' },
+ de:{ story:'Story',
+  a1t:'Kaskazi — die ruhige Jahreszeit',
+  a1l:'Der Nordost-Monsun beruhigt das Meer. Warmes, klares Wasser — der West- und Südwest-Schelf ist am besten.',
+  a2t:'Masika — die großen Regen',
+  a2l:'Regen, Abfluss und Dünung: Das Wasser trübt sich, die Südostküste fällt auf ihre tiefsten Werte.',
+  a3t:'Kusi — die Dünungszeit',
+  a3l:'Der Südost-Monsun treibt Wellen an die Ostküste. Nutze die geschützte Lee-Seite und tiefere Leinen.',
+  a4t:'Die zweite Saison',
+  a4l:'Das Meer beruhigt sich wieder. Oktober bis Dezember ist das beste Fenster des Jahres.',
+  a5t:'2035 — der Stresstest',
+  a5l:'+1,2 °C Meer, +10 % Wellen, +15 % Regen. Sieh zu, wie der Schelf auf seine Hochburgen im Westen und Südwesten schrumpft.',
+  mean:'Mittel', best:'beste', pause:'Pause', play:'Abspielen', restart:'Neu starten', exit:'Beenden', voice:'Stimme', speed:'Tempo' },
+ it:{ story:'Storia',
+  a1t:'Kaskazi — la stagione calma',
+  a1l:'Il monsone di nord-est calma il mare. Acqua calda e limpida: la piattaforma ovest e sud-ovest è al top.',
+  a2t:'Masika — le grandi piogge',
+  a2l:"Pioggia, deflussi e onda: l'acqua si intorbida e la costa sud-est scende ai valori più bassi.",
+  a3t:"Kusi — la stagione dell'onda",
+  a3l:'Il monsone di sud-est spinge le onde sulla costa est. Lavora il riparo sottovento e le linee più profonde.',
+  a4t:'La seconda stagione',
+  a4l:'Il mare torna calmo. Da ottobre a dicembre si apre la migliore finestra dell\'anno.',
+  a5t:'2035 — il test di stress',
+  a5l:'+1,2 °C di mare, +10 % onde, +15 % pioggia. Guarda la piattaforma ridursi ai suoi capisaldi a ovest e sud-ovest.',
+  mean:'media', best:'migliore', pause:'Pausa', play:'Riproduci', restart:'Ricomincia', exit:'Esci', voice:'Voce', speed:'Velocità' },
+ es:{ story:'Relato',
+  a1t:'Kaskazi — la temporada calmada',
+  a1l:'El monzón del noreste calma el mar. Agua cálida y clara: la plataforma oeste y suroeste está en su mejor momento.',
+  a2t:'Masika — las lluvias largas',
+  a2l:'Lluvia, escorrentía y oleaje: el agua se enturbia y la costa sureste cae a sus notas más bajas.',
+  a3t:'Kusi — la temporada de oleaje',
+  a3l:'El monzón del sureste empuja las olas a la costa este. Trabaja el lado de sotavento y las líneas más profundas.',
+  a4t:'La segunda temporada',
+  a4l:'El mar vuelve a calmarse. De octubre a diciembre se abre la mejor ventana del año.',
+  a5t:'2035 — la prueba de estrés',
+  a5l:'+1,2 °C de mar, +10 % de olas, +15 % de lluvia. Mira cómo la plataforma se reduce a sus bastiones del oeste y suroeste.',
+  mean:'media', best:'mejor', pause:'Pausa', play:'Reproducir', restart:'Reiniciar', exit:'Salir', voice:'Voz', speed:'Velocidad' },
+ pt:{ story:'História',
+  a1t:'Kaskazi — a estação calma',
+  a1l:'A monção de nordeste acalma o mar. Água quente e clara — a plataforma oeste e sudoeste está no seu melhor.',
+  a2t:'Masika — as chuvas longas',
+  a2l:'Chuva, escoamento e ondulação: a água turva e a costa sudeste cai às notas mais baixas.',
+  a3t:'Kusi — a estação da ondulação',
+  a3l:'A monção de sudeste empurra ondas para a costa leste. Trabalhe o lado abrigado e linhas mais fundas.',
+  a4t:'A segunda estação',
+  a4l:'O mar acalma outra vez. De outubro a dezembro abre-se a melhor janela do ano.',
+  a5t:'2035 — o teste de esforço',
+  a5l:'+1,2 °C de mar, +10 % de ondas, +15 % de chuva. Veja a plataforma encolher para os seus bastiões a oeste e sudoeste.',
+  mean:'média', best:'melhor', pause:'Pausa', play:'Reproduzir', restart:'Recomeçar', exit:'Sair', voice:'Voz', speed:'Velocidade' },
+ ar:{ story:'قصة',
+  a1t:'الكَزكازي — الموسم الهادئ',
+  a1l:'رياح الشمال الشرقي تهدّئ البحر. ماء دافئ وصافٍ — الجرف الغربي والجنوبي الغربي في أفضل حالاته.',
+  a2t:'الماسيكا — الأمطار الطويلة',
+  a2l:'مطر وجريان وأمواج: الماء يعكر والساحل الجنوبي الشرقي يهبط إلى أدنى درجاته.',
+  a3t:'الكوسي — موسم الأمواج',
+  a3l:'رياح الجنوب الشرقي تدفع الأمواج إلى الساحل الشرقي. اعمل في الجهة المحمية والخطوط الأعمق.',
+  a4t:'الموسم الثاني',
+  a4l:'البحر يهدأ من جديد. من أكتوبر إلى ديسمبر أفضل نافذة في السنة.',
+  a5t:'2035 — اختبار الإجهاد',
+  a5l:'+1.2 °م للبحر، +10 % أمواج، +15 % مطر. شاهد الجرف ينكمش إلى معاقله غربًا وجنوبًا غربيًا.',
+  mean:'المتوسط', best:'الأفضل', pause:'إيقاف', play:'تشغيل', restart:'إعادة', exit:'خروج', voice:'الصوت', speed:'السرعة' },
+ ru:{ story:'Сюжет',
+  a1t:'Каскази — тихий сезон',
+  a1l:'Северо-восточный муссон успокаивает море. Тёплая прозрачная вода — западный и юго-западный шельф на пике.',
+  a2t:'Масика — долгие дожди',
+  a2l:'Дождь, сток и волнение: вода мутнеет, а юго-восточный берег падает до самых низких оценок.',
+  a3t:'Куси — сезон волн',
+  a3l:'Юго-восточный муссон гонит волны на восточный берег. Работайте в подветренной зоне и на глубоких линиях.',
+  a4t:'Второй сезон',
+  a4l:'Море снова успокаивается. С октября по декабрь — лучшее окно года.',
+  a5t:'2035 — стресс-тест',
+  a5l:'+1,2 °C море, +10 % волн, +15 % дождя. Смотрите, как шельф сжимается до оплотов на западе и юго-западе.',
+  mean:'среднее', best:'лучший', pause:'Пауза', play:'Пуск', restart:'Заново', exit:'Выход', voice:'Голос', speed:'Скорость' },
+ zh:{ story:'故事',
+  a1t:'卡斯卡齐 — 平静季',
+  a1l:'东北季风让海面平静。水温温暖、海水清澈——西侧和西南侧浅海正处最佳。',
+  a2t:'马西卡 — 长雨季',
+  a2l:'降雨、径流与涌浪：海水变浊，东南海岸落到最低分之一。',
+  a3t:'库西 — 涌浪季',
+  a3l:'东南季风把浪推向东海岸。去背风的隐蔽处和更深的绳线。',
+  a4t:'第二个季节',
+  a4l:'海面再次平静。十月到十二月是一年中最好的窗口。',
+  a5t:'2035 — 压力测试',
+  a5l:'海温 +1.2 °C、浪 +10 %、雨 +15 %。看浅海如何收缩到西部和西南部的据点。',
+  mean:'均值', best:'最佳', pause:'暂停', play:'播放', restart:'重播', exit:'退出', voice:'语音', speed:'速度' },
+ hi:{ story:'कहानी',
+  a1t:'कसकाज़ी — शांत मौसम',
+  a1l:'उत्तर-पूर्वी मानसून समुद्र को शांत करता है। गर्म, साफ़ पानी — पश्चिमी और दक्षिण-पश्चिमी शेल्फ सबसे बेहतर है।',
+  a2t:'मसिका — लंबी बारिश',
+  a2l:'बारिश, बहाव और लहरें: पानी गंदला होता है और दक्षिण-पूर्वी तट सबसे नीचे स्कोर पर आता है।',
+  a3t:'कुसी — लहरों का मौसम',
+  a3l:'दक्षिण-पूर्वी मानसून पूर्वी तट पर लहरें धकेलता है। हवा से बची जगह और गहरी लाइनों पर काम करें।',
+  a4t:'दूसरा मौसम',
+  a4l:'समुद्र फिर शांत होता है। अक्टूबर से दिसंबर साल की सबसे अच्छी खिड़की है।',
+  a5t:'2035 — दबाव परीक्षण',
+  a5l:'समुद्र +1.2 °C, लहरें +10 %, बारिश +15 %। देखिए शेल्फ पश्चिम और दक्षिण-पश्चिम के गढ़ों तक सिमट जाता है।',
+  mean:'औसत', best:'सर्वश्रेष्ठ', pause:'रोकें', play:'चलाएँ', restart:'फिर से', exit:'बाहर', voice:'आवाज़', speed:'गति' },
+ tr:{ story:'Hikâye',
+  a1t:'Kaskazi — sakin mevsim',
+  a1l:'Kuzeydoğu musonu denizi yatıştırır. Ilık, berrak su — batı ve güneybatı şelfi en iyi halinde.',
+  a2t:'Masika — uzun yağmurlar',
+  a2l:'Yağmur, akış ve dalga: su bulanır, güneydoğu kıyısı en düşük puanlarına iner.',
+  a3t:'Kusi — dalga mevsimi',
+  a3l:'Güneydoğu musonu dalgaları doğu kıyısına sürer. Rüzgâr altı korunaklı yanda ve daha derin hatlarda çalışın.',
+  a4t:'İkinci mevsim',
+  a4l:'Deniz yeniden yatışır. Ekimden aralığa yılın en iyi penceresi açılır.',
+  a5t:'2035 — stres testi',
+  a5l:'+1,2 °C deniz, +%10 dalga, +%15 yağmur. Şelfin batı ve güneybatı kalelerine nasıl küçüldüğünü izleyin.',
+  mean:'ortalama', best:'en iyi', pause:'Duraklat', play:'Oynat', restart:'Baştan', exit:'Çıkış', voice:'Ses', speed:'Hız' },
+ nl:{ story:'Verhaal',
+  a1t:'Kaskazi — het rustige seizoen',
+  a1l:'De noordoostmoesson maakt de zee kalm. Warm, helder water — het westelijke en zuidwestelijke plat is op zijn best.',
+  a2t:'Masika — de lange regens',
+  a2l:'Regen, afstroming en deining: het water wordt troebel en de zuidoostkust zakt naar haar laagste scores.',
+  a3t:'Kusi — het deiningseizoen',
+  a3l:'De zuidoostmoesson stuwt golven op de oostkust. Werk in de beschutte lijzijde en op diepere lijnen.',
+  a4t:'Het tweede seizoen',
+  a4l:'De zee wordt weer kalm. Van oktober tot december ligt het beste venster van het jaar open.',
+  a5t:'2035 — de stresstest',
+  a5l:'+1,2 °C zee, +10 % golven, +15 % regen. Kijk hoe het plat krimpt tot zijn bolwerken in het westen en zuidwesten.',
+  mean:'gemiddelde', best:'beste', pause:'Pauze', play:'Afspelen', restart:'Opnieuw', exit:'Sluiten', voice:'Stem', speed:'Snelheid' },
+ id:{ story:'Cerita',
+  a1t:'Kaskazi — musim tenang',
+  a1l:'Monsun timur laut menenangkan laut. Air hangat dan jernih — paparan barat dan barat daya dalam kondisi terbaik.',
+  a2t:'Masika — hujan panjang',
+  a2l:'Hujan, aliran dan ombak: air keruh dan pantai tenggara turun ke skor terendah.',
+  a3t:'Kusi — musim ombak',
+  a3l:'Monsun tenggara mendorong ombak ke pantai timur. Bertani di sisi terlindung dan garis yang lebih dalam.',
+  a4t:'Musim kedua',
+  a4l:'Laut kembali tenang. Oktober sampai Desember adalah jendela terbaik sepanjang tahun.',
+  a5t:'2035 — uji tekanan',
+  a5l:'+1,2 °C laut, +10 % ombak, +15 % hujan. Lihat paparan menyusut ke benteng barat dan barat dayanya.',
+  mean:'rata-rata', best:'terbaik', pause:'Jeda', play:'Putar', restart:'Ulangi', exit:'Keluar', voice:'Suara', speed:'Kecepatan' },
+ ja:{ story:'ストーリー',
+  a1t:'カスカジ — 凪の季節',
+  a1l:'北東モンスーンが海を静める。温かく澄んだ水——西と南西の棚が最高の季節。',
+  a2t:'マシカ — 長雨',
+  a2l:'雨、流出、うねり：水は濁り、南東の海岸は最も低い評価に落ちる。',
+  a3t:'クシ — うねりの季節',
+  a3l:'南東モンスーンが東海岸へ波を寄せる。風下の陰とより深いロープで。',
+  a4t:'第二の季節',
+  a4l:'海は再び静まる。10月から12月が一年で最高の窓。',
+  a5t:'2035 — ストレステスト',
+  a5l:'海 +1.2 °C、波 +10 %、雨 +15 %。棚が西と南西の砦へ縮むのを見る。',
+  mean:'平均', best:'最良', pause:'一時停止', play:'再生', restart:'再生し直す', exit:'終了', voice:'音声', speed:'速度' },
+ ko:{ story:'이야기',
+  a1t:'카스카지 — 고요한 계절',
+  a1l:'북동 몬순이 바다를 가라앉힌다. 따뜻하고 맑은 물 — 서쪽과 남서쪽 해안이 가장 좋다.',
+  a2t:'마시카 — 긴 장마',
+  a2l:'비, 유출수, 너울: 물이 탁해지고 남동 해안은 가장 낮은 점수로 떨어진다.',
+  a3t:'쿠시 — 너울의 계절',
+  a3l:'남동 몬순이 동해안으로 파도를 몰아온다. 바람 막힌 쪽과 더 깊은 줄에서 일하라.',
+  a4t:'두 번째 계절',
+  a4l:'바다가 다시 잔잔해진다. 10월에서 12월이 일년 중 가장 좋은 창이다.',
+  a5t:'2035 — 스트레스 테스트',
+  a5l:'바다 +1.2 °C, 파도 +10 %, 비 +15 %. 해안이 서쪽과 남서쪽 요새로 얼마나 줄어드는지 보라.',
+  mean:'평균', best:'최고', pause:'일시정지', play:'재생', restart:'처음부터', exit:'나가기', voice:'음성', speed:'속도' }
+};
+V92.K = ['story','a1t','a1l','a2t','a2l','a3t','a3l','a4t','a4l','a5t','a5l','mean','best','pause','play','restart','exit','voice','speed'];
+
+V92.lang = function(){ try{ return (window.V5 && V5.lang) || 'en'; }catch(e){ return 'en'; } };
+V92.tr = function(k){ var d=V92.D[V92.lang()]||V92.D.en; return (d && d[k]) || V92.D.en[k] || k; };
+V92.esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+V92.narrow = function(){ try{ return V8.isNarrow(); }catch(e){ return (window.innerWidth||1024) < 560; } };
+V92.satOn = function(){ try{ return !!(window.V87 && window.V8 && !V8.lite && !V8.deckFailed); }catch(e){ return false; } };
+
+V92.css = function(){
+  if (document.getElementById('v92css')) return;
+  try{
+    var st=document.createElement('style'); st.id='v92css';
+    st.textContent = [
+      'html.v92story .v8top,html.v92story .v8bottom{opacity:0!important;pointer-events:none!important;transition:opacity .35s ease}',
+      'html.v92story .v6classlegend{visibility:hidden}',
+      '.v8mode.v92storyb{color:#ffe7b4}',
+      '.v8mode.v92storyb:hover{color:#fff}',
+      '.v92ui{position:absolute;inset:0;z-index:26;pointer-events:none;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}',
+      '.v92ui[hidden]{display:none!important}',
+      '.v92shade{position:absolute;left:0;right:0;bottom:0;height:64%;border-radius:0 0 24px 24px;background:linear-gradient(to top,rgba(2,18,23,.94) 0%,rgba(2,18,23,.68) 36%,rgba(2,18,23,0) 100%)}',
+      '.v92shade2{position:absolute;left:0;right:0;top:0;height:86px;background:linear-gradient(to bottom,rgba(2,18,23,.62),rgba(2,18,23,0))}',
+      '.v92badge{position:absolute;top:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(4,26,32,.66);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);font:800 10.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.13em;color:#ffd27a;box-shadow:0 10px 24px -14px rgba(0,0,0,.85)}',
+      '.v92badge i{width:6px;height:6px;border-radius:50%;background:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.22);animation:v92pulse 1.8s ease-in-out infinite}',
+      '.v92badge b{font:800 10.5px/1 ui-monospace,Consolas,monospace;color:#fff;letter-spacing:0}',
+      '@keyframes v92pulse{0%,100%{opacity:.5}50%{opacity:1}}',
+      '.v92cred{position:absolute;top:16px;inset-inline-end:12px;max-width:46%;text-align:end;font:9.5px/1.3 "Segoe UI",system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 4px rgba(0,0,0,.55)}',
+      '.v92cap{position:absolute;left:16px;right:16px;bottom:68px;max-width:600px;text-shadow:0 1px 14px rgba(0,0,0,.5)}',
+      '.v92eye{font:800 10.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffd27a;margin-bottom:7px}',
+      '.v92title{margin:0 0 6px;font:700 clamp(21px,2.9vw,30px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#fff;text-transform:none}',
+      '.v92line{margin:0 0 10px;font:400 13.5px/1.5 "Segoe UI",system-ui,sans-serif;color:#e9f4f1;max-width:56ch}',
+      '.v92stats{display:flex;flex-wrap:wrap;gap:6px}',
+      '.v92stat{display:inline-flex;align-items:baseline;gap:6px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);font:600 10px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#bcd6d2}',
+      '.v92stat b{font:700 13px/1 ui-monospace,Consolas,monospace;color:#fff;letter-spacing:0;text-transform:none}',
+      '.v92foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px}',
+      '.v92foot>*{pointer-events:auto}',
+      '.v92btn{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(5,30,36,.68);color:#e9f4f1;width:36px;height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:700 11px/1 "Segoe UI",system-ui,sans-serif;padding:0;-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);transition:transform .15s,background .15s}',
+      '.v92btn:hover{background:rgba(255,255,255,.15)}',
+      '.v92btn:active{transform:scale(.95)}',
+      '.v92btn svg{width:14px;height:14px}',
+      '.v92btn.on{background:linear-gradient(135deg,#ffe09a,#ffbe55);color:#12323a;border-color:transparent}',
+      '.v92btn:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}',
+      '.v92play{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffe09a 0%,#ffbe55 100%);color:#12323a;border:0;box-shadow:0 10px 22px -10px rgba(255,181,75,.9)}',
+      '.v92play svg{width:16px;height:16px}',
+      '.v92rail{flex:1 1 auto;display:flex;gap:5px;min-width:40px}',
+      '.v92seg{flex:1 1 0;height:22px;padding:0;border:0;background:transparent;cursor:pointer;position:relative;display:flex;align-items:center}',
+      '.v92seg::before{content:"";position:absolute;left:0;right:0;height:5px;border-radius:3px;background:rgba(255,255,255,.24)}',
+      '.v92seg i{position:relative;display:block;height:5px;width:0;border-radius:3px;background:linear-gradient(90deg,#ffd27a,#f0a13c);box-shadow:0 0 10px rgba(255,190,90,.65)}',
+      '.v92seg:hover::before{background:rgba(255,255,255,.36)}',
+      '.v92seg:focus-visible{outline:2px solid #ffd27a;outline-offset:1px;border-radius:4px}',
+      '.v92tools{display:flex;gap:6px}',
+      '@media(max-width:560px){.v92cap{left:12px;right:12px;bottom:64px}.v92title{font-size:20px}.v92line{font-size:12.5px}.v92btn{width:32px;height:32px;border-radius:10px}.v92play{width:38px;height:38px}.v92cred{font-size:8px;max-width:50%}}',
+      '@media(prefers-reduced-motion:reduce){.v92badge i{animation:none}}'
+    ].join('\n');
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+/* ---------- timeline helpers ---------- */
+V92.find = function(t){
+  t = ((t % V92.TOTAL) + V92.TOTAL) % V92.TOTAL;
+  for (var i=0;i<V92.ACTS.length;i++){ var a=V92.ACTS[i]; if (t < a.dur) return { ai:i, u:t/a.dur }; t -= a.dur; }
+  return { ai:V92.ACTS.length-1, u:1 };
+};
+V92.actStart = function(ai){ var s=0; for (var i=0;i<ai && i<V92.ACTS.length;i++) s+=V92.ACTS[i].dur; return s; };
+
+/* ---------- build ---------- */
+V92.build = function(){
+  if (V92.built || !window.V8 || !V8.stage) return;
+  V92.built = true;
+  V92.css();
+
+  /* 1 · the 3D chip becomes the Story chip */
+  var b3 = V8.topEl ? V8.topEl.querySelector('.v8mode[data-v8mode="cols"]') : null;
+  if (b3){
+    b3.removeAttribute('data-v8mode');
+    b3.removeAttribute('data-t8');
+    b3.id = 'v92storyBtn';
+    b3.setAttribute('data-v92','1');
+    b3.classList.add('v92storyb');
+    b3.classList.remove('on','v8loading','off');
+    b3.innerHTML = V92.ICON + '<span></span>';
+    b3.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (V92.on) V92.stop(); else V92.start(); });
+  }
+
+  /* 2 · the story overlay */
+  var ui = document.createElement('div');
+  ui.id = 'v92ui'; ui.className='v92ui'; ui.hidden = true;
+  ui.innerHTML =
+    '<div class="v92shade"></div><div class="v92shade2"></div>' +
+    '<div class="v92badge"><i></i><span id="v92bt">STORY</span> <b id="v92num">1/5</b></div>' +
+    '<div class="v92cred" id="v92cred"></div>' +
+    '<div class="v92cap" id="v92cap">' +
+      '<div class="v92eye"><span id="v92months"></span></div>' +
+      '<h3 class="v92title" id="v92title"></h3>' +
+      '<p class="v92line" id="v92line"></p>' +
+      '<div class="v92stats" id="v92stats"></div>' +
+    '</div>' +
+    '<div class="v92foot">' +
+      '<button type="button" class="v92btn v92play" id="v92play"></button>' +
+      '<div class="v92rail" id="v92rail"></div>' +
+      '<div class="v92tools">' +
+        '<button type="button" class="v92btn" id="v92spd">1×</button>' +
+        '<button type="button" class="v92btn" id="v92voice"></button>' +
+        '<button type="button" class="v92btn" id="v92again">↻</button>' +
+        '<button type="button" class="v92btn" id="v92exit">✕</button>' +
+      '</div>' +
+    '</div>';
+  V8.stage.appendChild(ui); V92.ui = ui;
+
+  var rail = ui.querySelector('#v92rail'), segs = [];
+  for (var i=0;i<V92.ACTS.length;i++){
+    var b = document.createElement('button');
+    b.type='button'; b.className='v92seg'; b.setAttribute('data-a', i);
+    b.innerHTML = '<i></i>';
+    rail.appendChild(b); segs.push(b);
+  }
+  V92.segs = segs;
+
+  ui.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.id === 'v92play') V92.togglePlay();
+    else if (t.id === 'v92spd') V92.cycleSpeed();
+    else if (t.id === 'v92voice') V92.toggleVoice();
+    else if (t.id === 'v92again') V92.restart();
+    else if (t.id === 'v92exit') V92.stop();
+    else if (t.classList.contains('v92seg')) V92.jump(+t.getAttribute('data-a'));
+  });
+
+  var vo = ui.querySelector('#v92voice'); if (vo) vo.innerHTML = V92.VOICE;
+  V92.localize();
+};
+
+/* ---------- captions / stats ---------- */
+V92.caption = function(){
+  if (!V92.ui) return;
+  var a = V92.ACTS[V92.act]; if (!a) return;
+  var q = function(id){ return document.getElementById(id); };
+  var el;
+  el = q('v92num'); if (el) el.textContent = a.n + '/5';
+  el = q('v92months');
+  if (el){ try{ el.textContent = a.morph ? '2035' : (v5mon(a.a) + ' – ' + v5mon(Math.ceil(a.b) - 1)); }catch(e){ el.textContent = a.morph ? '2035' : ''; } }
+  el = q('v92title'); if (el) el.textContent = V92.tr('a' + a.n + 't');
+  el = q('v92line'); if (el) el.textContent = V92.tr('a' + a.n + 'l');
+  V92.stats();
+};
+V92.stats = function(){
+  var el = document.getElementById('v92stats'); if (!el) return;
+  var v = (window.V8 && V8.vals) ? V8.vals : null;
+  if (!v || !v.length){ el.innerHTML = ''; return; }
+  var n = v.length, sum = 0, i;
+  for (i=0;i<n;i++) sum += (+v[i] || 0);
+  var mean = Math.round(sum / n);
+  var good = 0, top = -1, tv = -1, S = DATA.sites;
+  for (i=0;i<S.length;i++){
+    var k = V73.nearestK(S[i].lon, S[i].lat), s = (+v[k]) || 0;
+    if (s >= 64) good++;
+    if (s > tv){ tv = s; top = i; }
+  }
+  var nm = top >= 0 ? S[top].n : '';
+  el.innerHTML = '<span class="v92stat"><span>' + V92.esc(V92.tr('mean')) + '</span><b>' + mean + '</b></span>' +
+    '<span class="v92stat"><b>' + good + '/' + S.length + '</b><span>≥ 64</span></span>' +
+    '<span class="v92stat" title="' + V92.esc(V92.tr('best')) + '"><span>★</span><b>' + V92.esc(nm) + ' ' + Math.round(tv) + '</b></span>';
+};
+V92.head = function(u, ai){
+  if (!V92.ui) return;
+  var segs = V92.segs || [];
+  for (var i=0;i<segs.length;i++){
+    var w = i < ai ? 100 : (i === ai ? Math.round(u * 1000) / 10 : 0);
+    var f = segs[i].firstChild; if (f) f.style.width = w + '%';
+    segs[i].classList.toggle('on', i === ai);
+  }
+  var now = Date.now();
+  if (now - V92._capT > 170){ V92._capT = now; V92.stats(); }
+};
+
+/* ---------- camera / voice ---------- */
+V92.flyAct = function(ai){
+  if (!(window.V8 && V8.map && V8.mapReady)) return;
+  var c = V92.ACTS[ai].cam, n = V92.narrow();
+  var d = (V8.reduce || V92._first) ? 0 : 1500;
+  try{
+    V8.map.easeTo({ center:c.c, zoom:c.z - (n ? (c.wide ? 0.10 : 0.42) : 0), pitch: n ? Math.min(12, c.p) : c.p, bearing: n ? 0 : c.br, duration:d, essential:true });
+  }catch(e){}
+};
+V92.say = function(){
+  if (!V92.voice) return;
+  try{
+    var ss = window.speechSynthesis; if (!ss || typeof window.SpeechSynthesisUtterance === 'undefined') return;
+    var a = V92.ACTS[V92.act]; if (!a) return;
+    ss.cancel();
+    var u = new window.SpeechSynthesisUtterance(V92.tr('a' + a.n + 't') + '. ' + V92.tr('a' + a.n + 'l'));
+    u.lang = (window.V5LOC && V5LOC[V92.lang()]) || V92.lang();
+    u.rate = 1; ss.speak(u);
+  }catch(e){}
+};
+V92.hush = function(){ try{ if (window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} };
+
+V92.onAct = function(ai){
+  V92.caption();
+  V92.flyAct(ai);
+  V92.say();
+};
+
+/* ---------- apply one timeline instant ---------- */
+V92.apply = function(t){
+  if (!(window.V8 && V8.ready)) return;
+  var f = V92.find(t), ai = f.ai, u = Math.max(0, Math.min(1, f.u)), a = V92.ACTS[ai];
+  var fp = a.a + (a.b - a.a) * u;
+  var mo = 0;
+  if (a.morph){ var m = Math.min(1, u / 0.72); mo = m * m * (3 - 2 * m); }
+  if (ai !== V92.act){ V92.act = ai; V92.onAct(ai); }
+  try{ V5.fPlaying = false; V5.fPos = fp; V5.fMorph = mo; V5.fDom = null; }catch(e){}
+  V92.push();
+  V92.head(u, ai);
+};
+
+/* one frame of colour: compute(), then push the deck with the 400 ms colour transition.
+   (An instant push right after compute() drops the polygon fill in deck.gl 9.1 — verified in Chromium;
+   with the transition the fill stays and the colours slide smoothly between months.) */
+V92.push = function(){
+  try{
+    if (!window.V8 || !V8.ready) return;
+    var deckActive = !!(V8.deckReady && V8.deckOK && !V8.lite && V8.overlay);
+    if (!deckActive){ V8.refresh({ fast:true }); return; }
+    V8.compute();
+    var was = V8.anim; V8.anim = false;
+    V8.pushDeck({});
+    V8.anim = was;
+  }catch(e){}
+};
+
+V92.frame = function(ts){
+  if (!V92.on){ V92.raf = 0; return; }
+  try{ if (window.V4 && V4.outer && V4.outer !== 'today'){ V92.stop(); return; } }catch(e){}
+  var now = (typeof ts === 'number' ? ts : Date.now());
+  if (!V92.last) V92.last = now;
+  var dt = Math.min(0.5, (now - V92.last) / 1000); V92.last = now;
+  if (V92.playing){
+    V92.t += dt * V92.speed;
+    if (V92.t >= V92.TOTAL) V92.t -= V92.TOTAL;
+    V92.apply(V92.t);
+  }
+  if (V92.on) V92.raf = V8.raf(V92.frame); else V92.raf = 0;
+};
+
+/* ---------- controls ---------- */
+V92.start = function(){
+  if (!V92.built || V92.on) return;
+  var V8w = window.V8; if (!V8w || !V8w.ready) return;
+  V92.on = true; V92.playing = true; V92.t = 0; V92.act = -1; V92.last = 0; V92._first = 1; V92._capT = 0;
+  try{ if (window.V73 && V73.layer && V73.layer !== 'score' && typeof V73.setLayer === 'function') V73.setLayer('score', false); }catch(e){}
+  try{ if (window.V73 && typeof V73.stopDayPlay === 'function') V73.stopDayPlay(); }catch(e){}
+  try{ if (typeof v5farmerStop === 'function') v5farmerStop(); }catch(e){}
+  try{ V5.fDom = null; }catch(e){}
+  document.documentElement.classList.add('v92story');
+  if (V92.ui) V92.ui.hidden = false;
+  var sb = document.getElementById('v92storyBtn'); if (sb){ sb.classList.add('on'); sb.setAttribute('aria-pressed','true'); }
+  try{ if (window.V87 && V87.envOn) V87.envOn(); }catch(e){}
+  V92.syncPlay(); V92.localize();
+  V92.apply(0);
+  V92._first = 0;
+  if (V92.raf){ try{ cancelAnimationFrame(V92.raf); }catch(e){} }
+  V92.raf = V8w.raf(V92.frame);
+};
+V92.stop = function(){
+  if (!V92.on) return;
+  V92.on = false; V92.playing = true;
+  if (V92.raf){ try{ cancelAnimationFrame(V92.raf); }catch(e){} }
+  V92.raf = 0; V92.last = 0;
+  document.documentElement.classList.remove('v92story');
+  if (V92.ui) V92.ui.hidden = true;
+  var sb = document.getElementById('v92storyBtn'); if (sb){ sb.classList.remove('on'); sb.setAttribute('aria-pressed','false'); }
+  V92.hush();
+  try{ V5.fPos = null; V5.fMorph = 0; V5.fDom = null; V5.fPlaying = false; }catch(e){}
+  try{ if (window.V87 && V87.envOn) V87.envOn(); }catch(e){}
+  try{ if (window.V8 && V8.ready){ V8.refresh({ transition:true }); if (V8.mapReady && V8.map) V8.fitView(V8.reduce ? 0 : 480); } }catch(e){}
+  V92.act = -1;
+};
+V92.togglePlay = function(){
+  V92.playing = !V92.playing; V92.last = 0;
+  if (V92.playing) V92.say(); else V92.hush();
+  V92.syncPlay();
+};
+V92.cycleSpeed = function(){
+  var i = V92.SPEEDS.indexOf(V92.speed); V92.speed = V92.SPEEDS[(i + 1) % V92.SPEEDS.length];
+  var b = document.getElementById('v92spd'); if (b) b.textContent = (V92.speed === 1.5 ? '1.5' : V92.speed) + '×';
+};
+V92.toggleVoice = function(){
+  V92.voice = !V92.voice;
+  var b = document.getElementById('v92voice');
+  if (b){ b.classList.toggle('on', V92.voice); b.setAttribute('aria-pressed', V92.voice ? 'true' : 'false'); }
+  if (V92.voice) V92.say(); else V92.hush();
+};
+V92.restart = function(){
+  V92.t = 0; V92.act = -1; V92.playing = true; V92.last = 0; V92._first = 1;
+  V92.syncPlay(); V92.apply(0); V92._first = 0; V92.say();
+};
+V92.jump = function(ai){
+  if (!(ai >= 0 && ai < V92.ACTS.length)) return;
+  V92.t = V92.actStart(ai) + 0.001; V92.act = -1; V92.last = 0; V92.playing = true; V92._first = 1;
+  V92.syncPlay(); V92.apply(V92.t); V92._first = 0; V92.say();
+};
+V92.syncPlay = function(){
+  var b = document.getElementById('v92play'); if (!b) return;
+  b.innerHTML = V92.playing ? V92.PAUSE : V92.PLAY;
+  b.title = V92.tr(V92.playing ? 'pause' : 'play');
+  b.setAttribute('aria-label', b.title);
+  b.classList.toggle('paused', !V92.playing);
+};
+V92.localize = function(){
+  if (!V92.built) return;
+  var q = function(id){ return document.getElementById(id); };
+  var bt = q('v92bt'); if (bt) bt.textContent = V92.tr('story').toUpperCase();
+  var sb = document.getElementById('v92storyBtn');
+  if (sb){ var sp = sb.querySelector('span'); if (sp) sp.textContent = V92.tr('story'); sb.title = V92.tr('story'); sb.setAttribute('aria-label', V92.tr('story')); }
+  var ex = q('v92exit'); if (ex){ ex.title = V92.tr('exit'); ex.setAttribute('aria-label', V92.tr('exit')); }
+  var ag = q('v92again'); if (ag){ ag.title = V92.tr('restart'); ag.setAttribute('aria-label', V92.tr('restart')); }
+  var spd = q('v92spd'); if (spd){ spd.title = V92.tr('speed'); spd.setAttribute('aria-label', V92.tr('speed')); }
+  var vo = q('v92voice'); if (vo){ vo.title = V92.tr('voice'); vo.setAttribute('aria-label', V92.tr('voice')); }
+  if (V92.segs) for (var i=0;i<V92.segs.length;i++) V92.segs[i].setAttribute('aria-label', V92.tr('a' + (V92.ACTS[i].n) + 't'));
+  var cr = q('v92cred'); if (cr) cr.textContent = V92.satOn() ? '© OpenStreetMap · Imagery © Esri, Maxar, Earthstar Geographics' : '© OpenStreetMap contributors';
+  V92.syncPlay();
+  if (V92.on) V92.caption();
+};
+
+/* ---------- hooks ---------- */
+V92.hook = function(){
+  if (V92._hooked || !window.V8) return;
+  V92._hooked = true;
+
+  /* 3D is parked: anything that asked for 'cols' starts the Story instead */
+  if (typeof V8.applyMode === 'function'){
+    var oam = V8.applyMode;
+    /* the parked 3D path stays callable for the old test suites (never from the UI) */
+    V92.applyModeLegacy = function(mode, silent){ return oam.call(V8, mode, silent); };
+    V8.applyMode = function(mode){
+      if (mode === 'cols'){ if (V92.built){ V92.start(); return; } return oam.call(this, 'flat'); }
+      return oam.apply(this, arguments);
+    };
+  }
+
+  /* satellite fades in for the Story; terrain stays off; 3D layers never switch on */
+  if (window.V87 && typeof V87.envOn === 'function'){
+    var oenv = V87.envOn;
+    V87.envOn = function(){
+      if (V92.on && window.V8 && V8.ready && !V8.lite && !V8.deckFailed){
+        try{ V87.env = false; V87.setSat(true); if (V87.applyTerrain) V87.applyTerrain(); if (V87.attr) V87.attr(); if (V87.decorate) V87.decorate(); }catch(e){}
+        try{ if (window.V89) V89.sync(); }catch(e){}
+        return;
+      }
+      return oenv.apply(this, arguments);
+    };
+  }
+
+  /* language switches follow the globe */
+  if (typeof window.v5applyLang === 'function'){
+    var oal = window.v5applyLang;
+    window.v5applyLang = function(){ var r = oal.apply(this, arguments); try{ V92.localize(); }catch(e){} return r; };
+  }
+  if (typeof V8.applyLang === 'function'){
+    var ovl = V8.applyLang;
+    V8.applyLang = function(){ var r = ovl.apply(this, arguments); try{ V92.localize(); }catch(e){} return r; };
+  }
+
+  /* Space = pause/play, Esc = exit, only while Story is on */
+  document.addEventListener('keydown', function(e){
+    if (!V92.on) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === ' ' || e.code === 'Space'){ e.preventDefault(); V92.togglePlay(); }
+    else if (e.key === 'Escape'){ V92.stop(); }
+  }, true);
+};
+
+V92._viewCols = function(){ try{ return /[?&]view=cols/.test(String(location.search||'')); }catch(e){ return false; } };
+V92.tick = function(){
+  if (!window.V8) return;
+  if (!V92.built && V8.ready){ try{ V92.build(); }catch(e){} }
+  if (V92.built && !V92._hooked){ try{ V92.hook(); }catch(e){} }
+  if (V8.ready && V8.mode === 'cols' && !V92.on && !V92._deep && (V8.pendingMode === 'cols' || V92._viewCols())){
+    /* deep link ?view=cols: 3D is off, boot the Story instead */
+    try{ V8.mode = 'flat'; V8.pendingMode = null; V8.rising = false; V8.rise = 1; if (V8.syncModeButtons) V8.syncModeButtons(); }catch(e){}
+    try{ if (window.V87 && V87.envOn) V87.envOn(); }catch(e){}
+    try{ if (V92.built){ V92._deep = 1; V92.start(); } }catch(e){}
+  }
+};
+
+V92.install = function(){
+  if (V92._iv) return;
+  V92._iv = setInterval(function(){ try{ V92.tick(); }catch(e){} }, 140);
+  setTimeout(function(){ try{ V92.tick(); }catch(e){} }, 40);
+};
+V92.install();
+
+try{
+  var ft92 = document.querySelector('footer');
+  if (ft92 && !ft92.querySelector('[data-v92f]')) ft92.insertAdjacentHTML('beforeend', ' · <b data-v92f="1">v9.2</b>: 3D parked — Story mode replaces it: the island\'s year in five acts, auto-camera, live numbers, voice, 2035 finale.');
+}catch(e){}
 
 </script>
 </body>

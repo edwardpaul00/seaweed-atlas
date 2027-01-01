@@ -1,0 +1,93 @@
+id,name,area_id,category,lat,lon,price_band,hidden_gem
+bububu-shoreline,Bububu Shoreline & local food stalls,bububu,Off the beaten path,-6.0989,39.2204,free,1
+cheetahs-rock,Cheetah's Rock,bububu,Nature & wildlife,-6.0618,39.2068,$$$,0
+maruhubi-palace,Maruhubi Palace Ruins,bububu,Culture & heritage,-6.1449,39.209,$,1
+mtoni-palace,Mtoni Palace Ruins,bububu,Culture & heritage,-6.1355,39.2135,$,1
+bwejuu-beach,Bwejuu Beach,bwejuu,Beach & relaxation,-6.232,39.532,free,1
+chake-chake-town,Chake Chake market & Pemba History Museum,chake-chake,Off the beaten path,-5.2458,39.7667,free,1
+chukwani-shore,Chukwani Shoreline & mangroves,chukwani,Off the beaten path,-6.232,39.21,free,1
+chwaka-bay-kayak,Chwaka Bay mangroves (kayaking & birding),chwaka,Nature & wildlife,-6.16,39.43,$$,1
+chwaka-village-seaweed,Chwaka village & seaweed farms,chwaka,Culture & heritage,-6.1652,39.4351,free,1
+dongwe-beach,Dongwe Beach,dongwe,Beach & relaxation,-6.1912,39.5317,free,1
+fukuchani-aquarium,Fukuchani Natural Aquarium & Zoo,fukuchani,Nature & wildlife,-5.8358,39.2862,$,1
+fukuchani-ruins,Fukuchani Ruins,fukuchani,Culture & heritage,-5.8229,39.29,free,1
+fumba-harbour,Fumba Harbour & Safari Blue departure,fumba,Off the beaten path,-6.3148,39.2848,$$,0
+jambiani-beach,Jambiani Beach,jambiani,Beach & relaxation,-6.318,39.546,free,0
+jambiani-seaweed-farms,Jambiani seaweed farms,jambiani,Culture & heritage,-6.324,39.544,free,1
+kuza-cave,Kuza Cave,jambiani,Caves & springs,-6.3038,39.5334,$,0
+jozani-forest,Jozani Chwaka Bay National Park,jozani,Nature & wildlife,-6.2712,39.4182,$,0
+jozani-turtle-sanctuary,Jozani Sea Turtle & Tortoise Sanctuary,jozani,Nature & wildlife,-6.2765,39.426,$,1
+zanzibar-butterfly-centre,Zanzibar Butterfly Centre,jozani,Nature & wildlife,-6.2855,39.4154,$,0
+kendwa-beach,Kendwa Beach,kendwa,Beach & relaxation,-5.7538,39.2867,free,0
+kendwa-full-moon,Kendwa Rocks Full Moon Party,kendwa,Events & festivals,-5.7519,39.2894,$,0
+kendwa-water-sports,"Kendwa water sports (jet-ski, parasailing, kayak)",kendwa,Kitesurfing & water sports,-5.753,39.288,$$,0
+kidike-root-site,Kidike Root Site (Pemba flying foxes),kidike,Nature & wildlife,-5.1892,39.8217,$,1
+kigomasha-lighthouse,Kigomasha Lighthouse & peninsula,kigomasha,Photo spots,-4.878,39.688,free,1
+manta-resort,The Manta Resort & Underwater Room,kigomasha,Wellness & retreats,-4.8832,39.6799,$$$$,0
+kiwengwa-beach,Kiwengwa Beach,kiwengwa,Beach & relaxation,-5.9919,39.3784,free,0
+kiwengwa-caves,Kiwengwa Caves,kiwengwa,Caves & springs,-5.9981,39.3595,$,1
+kizimkazi-beach,Kizimkazi Beach (Dimbani & Mkunguni),kizimkazi,Beach & relaxation,-6.445,39.465,free,1
+kizimkazi-mosque,Kizimkazi Dimbani Mosque,kizimkazi,Culture & heritage,-6.4361,39.4625,free,1
+kizimkazi-dolphin-tour,Kizimkazi Dolphin Tour,kizimkazi,Snorkelling & marine life,-6.4544,39.4728,$$,0
+salaam-cave,Salaam Cave,kizimkazi,Caves & springs,-6.4407,39.4629,$,1
+kojani-island,Kojani Island,kojani,Culture & heritage,-5.0752,39.8639,,1
+makunduchi-town,Makunduchi Town & Mwaka Kogwa,makunduchi,Culture & heritage,-6.4127,39.5534,free,1
+mangapwani-coral-cave,Mangapwani Coral Cave,mangapwani,Caves & springs,-6.0033,39.1897,$,1
+mangapwani-slave-chambers,Mangapwani Slave Chambers,mangapwani,Culture & heritage,-5.9871,39.1856,$,1
+kigomani-point,Kigomani shoreline (Mnemba view),matemwe,Beach & relaxation,-5.8515,39.356,free,1
+matemwe-beach,Matemwe Beach,matemwe,Beach & relaxation,-5.8422,39.3582,free,0
+mnemba-atoll,Mnemba Atoll (snorkel & dolphin trips),matemwe,Snorkelling & marine life,-5.8281,39.3826,$$,0
+mnemba-island,Mnemba Island,matemwe,Islands & sandbanks,-5.8206,39.3837,$,0
+muyuni-beach,Muyuni Beach (Mnemba boat point),matemwe,Beach & relaxation,-5.8067,39.3584,free,1
+kwale-island,Kwale Island,menai-bay,Islands & sandbanks,-6.3789,39.2872,$$$,0
+menai-bay-dolphins,Menai Bay dolphin watching,menai-bay,Snorkelling & marine life,-6.36,39.32,$$,0
+murogo-sandbank,Murogo Sandbank,menai-bay,Off the beaten path,-6.405,39.29,,1
+pungume-island,Pungume Island,menai-bay,Islands & sandbanks,-6.4253,39.3367,$$$,0
+michamvi-sunset-beach,Michamvi Kae & Sunset Beach,michamvi,Beach & relaxation,-6.1445,39.4955,free,0
+the-rock-restaurant,The Rock Restaurant,michamvi,"Food, markets & nightlife",-6.1529,39.5172,$$$,0
+pemba-channel-dives,Misali & Pemba Channel dive sites,misali,Diving,-5.27,39.6,$$$,1
+misali-island,Misali Island,misali,Snorkelling & marine life,-5.2417,39.6037,$$,0
+fundu-lagoon,Fundu Lagoon,mkoani,Wellness & retreats,-5.2928,39.6605,$$$$,0
+mkoani-port,Mkoani ferry port,mkoani,Off the beaten path,-5.3667,39.65,free,0
+mkokotoni-market,Mkokotoni Market & dhow harbour,mkokotoni,"Food, markets & nightlife",-5.875,39.253,free,1
+mtende-beach,Mtende Beach,mtende,Beach & relaxation,-6.4616,39.5396,$,1
+ngezi-forest,Ngezi Forest Reserve,ngezi,Nature & wildlife,-4.9402,39.7112,,1
+vumawimbi-beach,Vumawimbi Beach,ngezi,Beach & relaxation,-4.945,39.793,free,1
+baraka-natural-aquarium,Baraka Natural Aquarium,nungwi,Nature & wildlife,-5.7242,39.3034,$,1
+mnarani-turtle-pond,Mnarani Marine Turtles Conservation Pond,nungwi,Nature & wildlife,-5.7225,39.3027,$,0
+nungwi-beach,Nungwi Beach,nungwi,Beach & relaxation,-5.726,39.298,free,0
+nungwi-lighthouse,Nungwi Lighthouse (Il Faro) & northern point,nungwi,Photo spots,-5.7223,39.3033,free,0
+nungwi-deep-sea-fishing,Nungwi deep-sea fishing charters,nungwi,Fishing & adventure,-5.7272,39.296,$$$,1
+nungwi-dhow-yard,Nungwi dhow building yards,nungwi,Culture & heritage,-5.7238,39.2959,free,1
+maalum-cave,Maalum Cave,paje,Caves & springs,-6.2774,39.5304,$,1
+paje-beach,Paje Beach & Kite Lagoon,paje,Beach & relaxation,-6.266,39.5364,free,0
+paje-night-market,Paje Night Market,paje,"Food, markets & nightlife",-6.264,39.536,$,1
+paje-kite-schools,Paje kite schools (lessons & rental),paje,Kitesurfing & water sports,-6.265,39.5355,$$$,0
+pongwe-beach,Pongwe Beach,pongwe,Beach & relaxation,-6.045,39.407,free,1
+pwani-mchangani-beach,Pwani Mchangani Beach,pwani-mchangani,Beach & relaxation,-5.9242,39.3561,free,1
+ras-mkumbuu-ruins,Ras Mkumbuu Ruins,ras-mkumbuu,Culture & heritage,-5.2146,39.6665,free,1
+kidichi-persian-baths,Kidichi Persian Baths,spice-belt,Culture & heritage,-6.0893,39.2405,$,1
+kizimbani-spice-farm,Kizimbani Spice Farm,spice-belt,Nature & wildlife,-6.0859,39.2602,$,0
+masingini-forest,Masingini Forest,spice-belt,Nature & wildlife,-6.1011,39.2432,free,1
+tangawizi-spice-farm,Tangawizi Spice Farm,spice-belt,Nature & wildlife,-6.1069,39.2525,$,1
+bawe-island,Bawe Island,stone-islands,Off the beaten path,-6.1497,39.1322,,1
+chapwani-island,Chapwani Private Island,stone-islands,Islands & sandbanks,-6.1268,39.1921,$$$,1
+chumbe-island,Chumbe Island Coral Park,stone-islands,Islands & sandbanks,-6.2802,39.1772,$$$$,0
+nakupenda-sandbank,Nakupenda Sandbank,stone-islands,Islands & sandbanks,-6.172,39.149,$$,0
+prison-island,Prison Island (Changuu),stone-islands,Islands & sandbanks,-6.1192,39.1661,$$,0
+old-slave-market,Anglican Cathedral & Slave Market Museum,stone-town,Culture & heritage,-6.1634,39.1925,$,0
+darajani-market,Darajani Market,stone-town,"Food, markets & nightlife",-6.1649,39.1942,free,0
+forodhani,Forodhani Gardens & Night Market,stone-town,"Food, markets & nightlife",-6.1606,39.1886,$,0
+freddie-mercury-museum,Freddie Mercury Museum,stone-town,Culture & heritage,-6.1622,39.1878,$,0
+hamamni-baths,Hamamni Persian Baths,stone-town,Culture & heritage,-6.1626,39.1909,$,1
+house-of-wonders,House of Wonders (Beit al-Ajaib),stone-town,Culture & heritage,-6.1609,39.1896,,0
+jaws-corner,Jaws Corner,stone-town,"Food, markets & nightlife",-6.1622,39.1905,$,1
+old-fort,Old Fort (Ngome Kongwe),stone-town,Culture & heritage,-6.1611,39.1889,free,0
+palace-museum,Palace Museum (Beit el-Sahel),stone-town,Culture & heritage,-6.16,39.1905,$,0
+peace-memorial-museum,Peace Memorial Museum,stone-town,Culture & heritage,-6.168,39.1913,$,0
+st-joseph-cathedral,St. Joseph's Cathedral,stone-town,Culture & heritage,-6.1618,39.1927,free,1
+stone-town-shopping,Stone Town craft & curio shops (Hurumzi-Kenyatta Road),stone-town,Shopping & crafts,-6.1615,39.19,$,1
+tippu-tip-house,Tippu Tip's House,stone-town,Culture & heritage,-6.164,39.1871,free,1
+tumbatu-island,Tumbatu Island,tumbatu,Off the beaten path,-5.8127,39.2213,,1
+uroa-beach,Uroa Beach,uroa,Beach & relaxation,-6.093,39.4235,free,1
+wete-town,Wete town & dhow harbour,wete,Off the beaten path,-5.0567,39.7281,free,1

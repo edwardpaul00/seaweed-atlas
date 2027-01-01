@@ -1,0 +1,38 @@
+id,name,island,area_type,lat,lon,crowd_level,popularity_rank,osm_lodging,commons_photos
+stone-town,Stone Town (Mji Mkongwe),Unguja,historic city,-6.1624,39.1913,5,1,119,500
+nungwi,Nungwi,Unguja,beach town,-5.7272,39.2992,5,2,99,44
+paje,Paje,Unguja,beach village,-6.2667,39.5341,4,3,66,11
+kendwa,Kendwa,Unguja,beach village,-5.7516,39.2912,4,4,14,13
+jambiani,Jambiani,Unguja,beach village,-6.3219,39.5468,3,5,67,8
+kiwengwa,Kiwengwa,Unguja,beach resort strip,-5.9901,39.3761,4,6,21,9
+matemwe,Matemwe - Kigomani - Muyuni,Unguja,beach village strip,-5.865,39.355,3,7,19,16
+michamvi,Michamvi - Pingwe,Unguja,peninsula & beaches,-6.148,39.51,3,8,35,9
+jozani,Jozani - Pete forest,Unguja,forest & village,-6.265,39.415,4,9,3,35
+stone-islands,"Stone Town islands (Changuu, Chumbe, Bawe, Nakupenda)",Unguja,island group,-6.135,39.155,4,10,1,29
+bwejuu,Bwejuu,Unguja,beach village,-6.2372,39.5323,2,11,13,18
+dongwe,Dongwe,Unguja,beach village,-6.1912,39.5317,2,12,7,12
+pwani-mchangani,Pwani Mchangani,Unguja,beach village,-5.9242,39.3561,2,13,17,6
+kizimkazi,Kizimkazi (Dimbani & Mkunguni),Unguja,fishing villages,-6.44,39.467,3,14,23,25
+pongwe,Pongwe,Unguja,beach village,-6.0484,39.4052,2,15,8,3
+uroa,Uroa,Unguja,fishing village,-6.093,39.4237,2,16,3,1
+fumba,Fumba,Unguja,town & harbour,-6.3148,39.2848,2,17,1,1
+menai-bay,"Menai Bay (Kwale, Pungume, Murogo)",Unguja,marine conservation area,-6.378,39.31,3,18,0,6
+chwaka,Chwaka Bay,Unguja,bay & village,-6.1652,39.4351,1,19,6,0
+mtende,Mtende,Unguja,cliff beach,-6.4547,39.5276,2,20,1,0
+makunduchi,Makunduchi,Unguja,town,-6.4127,39.5534,2,21,9,64
+mangapwani,Mangapwani,Unguja,village & caves,-5.9898,39.1959,1,22,1,1
+spice-belt,Kidichi - Kizimbani - Dole spice belt,Unguja,rural belt,-6.095,39.245,2,23,0,13
+mkokotoni,Mkokotoni,Unguja,town & harbour,-5.8749,39.2559,1,24,0,3
+bububu,Bububu - Mtoni - Maruhubi,Unguja,coastal strip,-6.0989,39.2204,1,25,5,6
+chake-chake,Chake Chake,Pemba,town,-5.2458,39.7667,1,26,22,3
+wete,Wete,Pemba,town,-5.0567,39.7281,1,27,3,4
+misali,Misali Island,Pemba,marine protected island,-5.2417,39.6037,1,28,0,1
+ngezi,Ngezi Forest & Vumawimbi Beach,Pemba,forest reserve & beach,-4.9402,39.7112,1,29,0,1
+mkoani,Mkoani,Pemba,port town,-5.3667,39.65,1,30,4,0
+kigomasha,Kigomasha Peninsula,Pemba,peninsula & beaches,-4.8947,39.6829,1,31,9,5
+ras-mkumbuu,Ras Mkumbuu Ruins,Pemba,historic peninsula,-5.2146,39.6665,1,32,0,0
+kidike,Kidike Root Site,Pemba,nature site,-5.1892,39.8217,1,33,0,0
+kojani,Kojani Island,Pemba,island,-5.0752,39.8639,1,34,0,0
+chukwani,Chukwani,Unguja,village & shore,-6.2276,39.2166,1,35,16,1
+fukuchani,Fukuchani,Unguja,village & shore,-5.8295,39.2918,1,36,2,1
+tumbatu,Tumbatu Island,Unguja,island,-5.8127,39.2213,1,37,0,1

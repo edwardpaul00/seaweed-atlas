@@ -1,0 +1,221 @@
+{
+ "meta": {
+  "name": "Zanzibar Tourism Database",
+  "built_for": "First Gen Company Limited, Zanzibar",
+  "version": "1.1",
+  "built_on": "2026-12-28",
+  "snapshot_note": "Prices and arrivals are a 2026-12-26 snapshot. Rows with verify_before_quote=1 must be confirmed before quoting.",
+  "coordinate_note": "Area/place coordinates come from OpenStreetMap/Nominatim/Wikipedia or are marked approximate in confidence/owner_note.",
+  "licence_note": "OSM data (c) OpenStreetMap contributors, ODbL. Wikimedia data under their respective licences. Editorial content (c) First Gen."
+ },
+ "url": "https://firstgen-tourism-atlas.surge.sh/",
+ "n_areas": 37,
+ "n_places": 92,
+ "n_stays": 554,
+ "n_photos": 269,
+ "n_events": 5,
+ "checklist": "tourism pressure = weighted kernel of 554 stays (tier weight, 1.2 km scale) + 92 places (1 km) + 37 areas (crowd level, 1.4 km), log-scaled against the busiest cell (max raw) so the gradient stays readable.",
+ "by_site": [
+  {
+   "site": "Nungwi",
+   "pressure": 64,
+   "stays_3km": 106,
+   "high_stays_3km": 2,
+   "places_2km": 6,
+   "nearest_area": "Nungwi",
+   "nearest_area_km": 0.76,
+   "nearest_crowd": 5
+  },
+  {
+   "site": "Kendwa",
+   "pressure": 83,
+   "stays_3km": 116,
+   "high_stays_3km": 2,
+   "places_2km": 6,
+   "nearest_area": "Nungwi",
+   "nearest_area_km": 1.15,
+   "nearest_crowd": 5
+  },
+  {
+   "site": "Matemwe",
+   "pressure": 38,
+   "stays_3km": 8,
+   "high_stays_3km": 0,
+   "places_2km": 2,
+   "nearest_area": "Matemwe - Kigomani - Muyuni",
+   "nearest_area_km": 1.34,
+   "nearest_crowd": 3
+  },
+  {
+   "site": "Kiwengwa",
+   "pressure": 50,
+   "stays_3km": 15,
+   "high_stays_3km": 2,
+   "places_2km": 1,
+   "nearest_area": "Pwani Mchangani",
+   "nearest_area_km": 1.61,
+   "nearest_crowd": 2
+  },
+  {
+   "site": "Pongwe",
+   "pressure": 38,
+   "stays_3km": 16,
+   "high_stays_3km": 1,
+   "places_2km": 0,
+   "nearest_area": "Kiwengwa",
+   "nearest_area_km": 2.08,
+   "nearest_crowd": 4
+  },
+  {
+   "site": "Uroa",
+   "pressure": 24,
+   "stays_3km": 6,
+   "high_stays_3km": 0,
+   "places_2km": 0,
+   "nearest_area": "Uroa",
+   "nearest_area_km": 2.91,
+   "nearest_crowd": 2
+  },
+  {
+   "site": "Marumbi",
+   "pressure": 24,
+   "stays_3km": 6,
+   "high_stays_3km": 0,
+   "places_2km": 0,
+   "nearest_area": "Chwaka Bay",
+   "nearest_area_km": 4.5,
+   "nearest_crowd": 1
+  },
+  {
+   "site": "Chwaka",
+   "pressure": 16,
+   "stays_3km": 0,
+   "high_stays_3km": 0,
+   "places_2km": 1,
+   "nearest_area": "Chwaka Bay",
+   "nearest_area_km": 1.98,
+   "nearest_crowd": 1
+  },
+  {
+   "site": "Michamvi",
+   "pressure": 38,
+   "stays_3km": 23,
+   "high_stays_3km": 0,
+   "places_2km": 1,
+   "nearest_area": "Michamvi - Pingwe",
+   "nearest_area_km": 2.04,
+   "nearest_crowd": 3
+  },
+  {
+   "site": "Paje",
+   "pressure": 84,
+   "stays_3km": 65,
+   "high_stays_3km": 2,
+   "places_2km": 3,
+   "nearest_area": "Paje",
+   "nearest_area_km": 1.54,
+   "nearest_crowd": 4
+  },
+  {
+   "site": "Jambiani",
+   "pressure": 56,
+   "stays_3km": 55,
+   "high_stays_3km": 0,
+   "places_2km": 2,
+   "nearest_area": "Jambiani",
+   "nearest_area_km": 1.5,
+   "nearest_crowd": 3
+  },
+  {
+   "site": "Makunduchi",
+   "pressure": 29,
+   "stays_3km": 5,
+   "high_stays_3km": 0,
+   "places_2km": 0,
+   "nearest_area": "Makunduchi",
+   "nearest_area_km": 2.78,
+   "nearest_crowd": 2
+  },
+  {
+   "site": "Kizimkazi",
+   "pressure": 49,
+   "stays_3km": 19,
+   "high_stays_3km": 1,
+   "places_2km": 2,
+   "nearest_area": "Kizimkazi",
+   "nearest_area_km": 2.35,
+   "nearest_crowd": 3
+  },
+  {
+   "site": "Fumba",
+   "pressure": 23,
+   "stays_3km": 0,
+   "high_stays_3km": 0,
+   "places_2km": 0,
+   "nearest_area": "Fumba",
+   "nearest_area_km": 2.29,
+   "nearest_crowd": 2
+  },
+  {
+   "site": "Bweleo",
+   "pressure": 23,
+   "stays_3km": 0,
+   "high_stays_3km": 0,
+   "places_2km": 1,
+   "nearest_area": "Fumba",
+   "nearest_area_km": 1.76,
+   "nearest_crowd": 2
+  },
+  {
+   "site": "Stone Town",
+   "pressure": 100,
+   "stays_3km": 100,
+   "high_stays_3km": 2,
+   "places_2km": 14,
+   "nearest_area": "Stone Town",
+   "nearest_area_km": 1.09,
+   "nearest_crowd": 5
+  },
+  {
+   "site": "Chumbe",
+   "pressure": 39,
+   "stays_3km": 1,
+   "high_stays_3km": 1,
+   "places_2km": 1,
+   "nearest_area": "Chukwani",
+   "nearest_area_km": 7.03,
+   "nearest_crowd": 1
+  },
+  {
+   "site": "Bububu",
+   "pressure": 22,
+   "stays_3km": 1,
+   "high_stays_3km": 0,
+   "places_2km": 1,
+   "nearest_area": "Bububu - Mtoni - Maruhubi",
+   "nearest_area_km": 1.14,
+   "nearest_crowd": 1
+  },
+  {
+   "site": "Mkokotoni",
+   "pressure": 5,
+   "stays_3km": 0,
+   "high_stays_3km": 0,
+   "places_2km": 1,
+   "nearest_area": "Mkokotoni",
+   "nearest_area_km": 1.54,
+   "nearest_crowd": 1
+  },
+  {
+   "site": "Banda Kuu",
+   "pressure": 5,
+   "stays_3km": 0,
+   "high_stays_3km": 0,
+   "places_2km": 0,
+   "nearest_area": "Mkokotoni",
+   "nearest_area_km": 2.25,
+   "nearest_crowd": 1
+  }
+ ],
+ "made": "2026-12-31 23:13 UTC"
+}

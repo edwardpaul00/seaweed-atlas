@@ -1,0 +1,288 @@
+{
+ "scenes": [
+  {
+   "id": "S2B_37MEN_20261130_0_L2A",
+   "date": "2026-11-30",
+   "cloud": 9.151178
+  },
+  {
+   "id": "S2B_37MEP_20261130_0_L2A",
+   "date": "2026-11-30",
+   "cloud": 4.52835
+  }
+ ],
+ "bbox": [
+  39.15,
+  -6.5,
+  39.62,
+  -5.7
+ ],
+ "params": {
+  "line": 0.045,
+  "coh": 0.35,
+  "minarea": 1200.0,
+  "max_blocks": 2400
+ },
+ "n_blocks": 2203,
+ "area_ha": 1381.7,
+ "mean_conf": 76.8,
+ "by_site": {
+  "Bububu": {
+   "n": 17,
+   "area_ha": 5.0,
+   "max_conf": 95
+  },
+  "Bweleo": {
+   "n": 94,
+   "area_ha": 32.1,
+   "max_conf": 95
+  },
+  "Chumbe": {
+   "n": 33,
+   "area_ha": 8.0,
+   "max_conf": 90
+  },
+  "Chwaka": {
+   "n": 59,
+   "area_ha": 42.4,
+   "max_conf": 99
+  },
+  "Fumba": {
+   "n": 110,
+   "area_ha": 51.1,
+   "max_conf": 98
+  },
+  "Jambiani": {
+   "n": 231,
+   "area_ha": 161.1,
+   "max_conf": 100
+  },
+  "Kendwa": {
+   "n": 27,
+   "area_ha": 14.2,
+   "max_conf": 96
+  },
+  "Kiwengwa": {
+   "n": 93,
+   "area_ha": 44.0,
+   "max_conf": 97
+  },
+  "Kizimkazi": {
+   "n": 299,
+   "area_ha": 196.8,
+   "max_conf": 100
+  },
+  "Makunduchi": {
+   "n": 159,
+   "area_ha": 128.9,
+   "max_conf": 98
+  },
+  "Marumbi": {
+   "n": 1,
+   "area_ha": 0.1,
+   "max_conf": 86
+  },
+  "Matemwe": {
+   "n": 67,
+   "area_ha": 50.0,
+   "max_conf": 97
+  },
+  "Michamvi": {
+   "n": 365,
+   "area_ha": 244.2,
+   "max_conf": 100
+  },
+  "Mkokotoni": {
+   "n": 6,
+   "area_ha": 2.5,
+   "max_conf": 91
+  },
+  "Nungwi": {
+   "n": 153,
+   "area_ha": 93.8,
+   "max_conf": 97
+  },
+  "Paje": {
+   "n": 183,
+   "area_ha": 139.9,
+   "max_conf": 96
+  },
+  "Pongwe": {
+   "n": 154,
+   "area_ha": 82.7,
+   "max_conf": 97
+  },
+  "Stone Town": {
+   "n": 19,
+   "area_ha": 6.7,
+   "max_conf": 93
+  },
+  "Uroa": {
+   "n": 133,
+   "area_ha": 73.6,
+   "max_conf": 99
+  }
+ },
+ "validation": {
+  "gbif": {
+   "n": 16,
+   "recall": {
+    "100": 0.125,
+    "250": 0.375,
+    "500": 0.375,
+    "1000": 0.375
+   },
+   "points": [
+    {
+     "species": "Kappaphycus alvarezii",
+     "lat": -5.88823,
+     "lon": 39.3609,
+     "year": 2008,
+     "locality": "Zanzibar: Matemwe",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 74
+    },
+    {
+     "species": "Kappaphycus alvarezii",
+     "lat": -5.72,
+     "lon": 39.299999,
+     "year": 2004,
+     "locality": "Zanz\u00edbar,  Ras Nungwi",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 220
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.434417,
+     "lon": 39.456067,
+     "year": 2007,
+     "locality": "Menai bay",
+     "basis": "HUMAN_OBSERVATION",
+     "nearest_m": 1192
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.434417,
+     "lon": 39.456067,
+     "year": 2007,
+     "locality": "Menai bay",
+     "basis": "HUMAN_OBSERVATION",
+     "nearest_m": 1192
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.434417,
+     "lon": 39.456067,
+     "year": 2007,
+     "locality": "Menai bay",
+     "basis": "HUMAN_OBSERVATION",
+     "nearest_m": 1192
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.432927,
+     "lon": 39.568891,
+     "year": 1997,
+     "locality": "Zanzibar: Makunduchi",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 131
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.4167,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7113
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.4167,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7113
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.4167,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7113
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.416667,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7116
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.416667,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7116
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.5,
+     "lon": 39.416667,
+     "year": 1967,
+     "locality": "Dar-es-Salaam",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 7116
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.416953,
+     "lon": 39.583614,
+     "year": 1962,
+     "locality": "Makunduchi Reef, in front of lighthouse",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 143
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.23626,
+     "lon": 39.536163,
+     "year": null,
+     "locality": "Bwenju Reef, Zanzibar",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 114
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.421704,
+     "lon": 39.573242,
+     "year": null,
+     "locality": "Makunduchi Reef, in front of lighthouse, Zanzibar",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 25
+    },
+    {
+     "species": "Eucheuma denticulatum",
+     "lat": -6.171667,
+     "lon": 39.190278,
+     "year": null,
+     "locality": "Zanzibar.",
+     "basis": "PRESERVED_SPECIMEN",
+     "nearest_m": 1906
+    }
+   ]
+  },
+  "ref77": {
+   "note": "ref_farms_77.csv not found - drop your 77 GPS points (lat,lon[,name]) into the output folder and rerun to get precision/recall."
+  },
+  "note": "Recall = share of reference points with a detected block inside the distance. GBIF points are old specimen/observation records (1967-2008) - a weak but independent check."
+ },
+ "made": "2026-12-31 23:12 UTC"
+}

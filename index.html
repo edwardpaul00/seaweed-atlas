@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%230f6f78'/%3E%3Cpath d='M6 31c5-4 9-4 14 0s9 4 14 0 7-3 8-2' fill='none' stroke='%239fe0d1' stroke-width='2.6'/%3E%3Cpath d='M14 33c0-11 7-19 19-21-1 12-7 19-16 20' fill='none' stroke='%23f0b23e' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%230f6f78'/%3E%3Cpath d='M6 31c5-4 9-4 14 0s9 4 14 0 7-3 8-2' fill='none' stroke='%239fe0d1' stroke-width='2.6'/%3E%3Cpath d='M14 33c0-11 7-19 19-21-1 12-7 19-16 20' fill='none' stroke='%23f0b23e' stroke-width='2.6'/%3E%3C/svg%3E">
-<title>Mwani Atlas Pro — Unguja seaweed map · 3D · live · 16 languages</title>
+<title>Mwani Atlas Pro — Unguja seaweed map · story · live · 16 languages</title>
 <meta name="description" content="Where to plant seaweed around Unguja today, tomorrow and the next 16 days — with a harbour pollution veto, PRO weights and a live data-quality lab.">
 <style>
 :root{--ink:#0c2b31;--sea:#0d5c63;--deep:#082f36;--paper:#f5f1e6;--card:#fffdf6;--line:rgba(12,43,49,.15);--mut:#516a6d;--good:#157a5b;--ok:#5e9a37;--mid:#c99a2e;--low:#c97a3a;--bad:#b3492f;--accent:#d9952a}
@@ -6605,6 +6605,299 @@ try{
   var ft92 = document.querySelector('footer');
   if (ft92 && !ft92.querySelector('[data-v92f]')) ft92.insertAdjacentHTML('beforeend', ' · <b data-v92f="1">v9.2</b>: 3D parked — Story mode replaces it: the island\'s year in five acts, auto-camera, live numbers, voice, 2035 finale.');
 }catch(e){}
+
+</script>
+<script id="v93js">
+/* ===================== V9.3 — STORY polish: safe start, glass caption, scrub, keys =====================
+   v9.2 turned the 3D chip into Story. This pass fixes what a real use of Story showed:
+   1. Start from Glow left the glow layers on (washed-out map) — now Story goes flat and restores Glow on exit.
+   2. An open tap card stayed on top of the story — Story now closes it and clears the probe first.
+   3. The caption is a frosted card, so it stays readable over bright cells (act 3 "Kusi").
+   4. Paused Story parked nothing — the idle rAF loop now stops while paused and wakes on play/seek/jump.
+   5. Clicking a rail segment at a point scrubs to that moment inside the act (V92.seek).
+   6. Keyboard: ← / → step acts, 1–5 jump to an act (Space / Esc stay as in v9.2). */
+var V93 = { ver:'9.3', _prevMode:null, _wired:false };
+
+V93.run = function(){
+  if (!V92.on || V92.raf) return;
+  try{ V92.last = 0; V92.raf = V8.raf(V92.frame); }catch(e){}
+};
+V93.park = function(){
+  if (V92.raf){ try{ cancelAnimationFrame(V92.raf); }catch(e){} }
+  V92.raf = 0;
+};
+
+V93.css = function(){
+  if (document.getElementById('v93css')) return;
+  try{
+    var st = document.createElement('style'); st.id = 'v93css';
+    st.textContent = [
+      'html.v92story .v92cap{left:14px;right:auto;max-width:min(590px,calc(100% - 28px));padding:14px 17px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(7,34,41,.80) 0%,rgba(4,22,28,.62) 100%);border:1px solid rgba(255,255,255,.17);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 26px 54px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.16);text-shadow:none}',
+      'html.v92story .v92cap .v92eye{margin-bottom:6px}',
+      'html.v92story .v92cap .v92line{margin-bottom:0;color:#e6f2ef}',
+      'html.v92story .v92cap .v92stats{margin-top:9px}',
+      'html.v92story .v92cap .v92stat{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.17)}',
+      'html.v92story #v6fab{display:none!important}',
+      'html.v92story .v8top,html.v92story .v8bottom{visibility:hidden!important;transition:opacity .35s ease,visibility .35s ease}',
+      '@media(max-width:560px){html.v92story .v92cap{left:10px;right:10px;max-width:none;padding:11px 13px 10px;bottom:62px}html.v92story .v92cap .v92title{font-size:19px}html.v92story .v92cap .v92line{font-size:12px;line-height:1.42}html.v92story .v92cap .v92stats{margin-top:7px}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+/* 1 + 2 — start: close the tap card, drop to flat under the story (remember Glow to restore it on exit) */
+var _v93start = V92.start;
+V92.start = function(){
+  if (V92.on) return _v93start.apply(this, arguments);
+  V93._prevMode = (window.V8 && V8.mode && V8.mode !== 'flat' && V8.mode !== 'cols') ? V8.mode : null;
+  try{ if (window.V73) V73.probe = null; }catch(e){}
+  try{ if (window.V8 && V8.closeSheet) V8.closeSheet(true); }catch(e){}
+  if (V93._prevMode){ try{ V8.applyMode('flat', true); }catch(e){} }
+  var r = _v93start.apply(this, arguments);
+  V93.run();
+  return r;
+};
+var _v93stop = V92.stop;
+V92.stop = function(){
+  if (!V92.on) return;
+  _v93stop.apply(this, arguments);
+  var m = V93._prevMode; V93._prevMode = null;
+  if (m === 'glow'){ try{ V8.applyMode('glow', true); }catch(e){} }
+};
+
+/* 4 — the frame loop parks itself while paused (no idle rAF burn), wakes on play / seek / jump */
+V92.frame = function(ts){
+  if (!V92.on){ V92.raf = 0; return; }
+  try{ if (window.V4 && V4.outer && V4.outer !== 'today'){ V92.stop(); return; } }catch(e){}
+  var now = (typeof ts === 'number' ? ts : Date.now());
+  if (!V92.last) V92.last = now;
+  var dt = Math.min(0.5, (now - V92.last) / 1000); V92.last = now;
+  if (V92.playing){
+    V92.t += dt * V92.speed;
+    if (V92.t >= V92.TOTAL) V92.t -= V92.TOTAL;
+    V92.apply(V92.t);
+  }
+  if (V92.on && V92.playing) V92.raf = V8.raf(V92.frame); else V92.raf = 0;
+};
+V92.togglePlay = function(){
+  V92.playing = !V92.playing; V92.last = 0;
+  if (V92.playing){ V92.say(); V93.run(); } else { V92.hush(); V93.park(); }
+  V92.syncPlay();
+};
+
+/* 5 — seek: render any moment of the 24 s timeline, keep the loop state */
+V92.seek = function(t){
+  var T = V92.TOTAL || 1;
+  V92.t = ((t % T) + T) % T;
+  V92.act = -1; V92.last = 0;
+  V92.apply(V92.t);
+  if (V92.on && V92.playing) V93.run();
+};
+var _v93jump = V92.jump;
+V92.jump = function(){ var r = _v93jump.apply(this, arguments); if (V92.on && V92.playing) V93.run(); return r; };
+var _v93restart = V92.restart;
+V92.restart = function(){ var r = _v93restart.apply(this, arguments); if (V92.on && V92.playing) V93.run(); return r; };
+
+/* 5 + 6 — rail scrub (click inside a segment) and keyboard steps */
+V93.wire = function(){
+  if (V93._wired) return;
+  var ui = document.getElementById('v92ui'); if (!ui) return;
+  V93._wired = true;
+  ui.addEventListener('click', function(e){
+    var seg = e.target && e.target.closest ? e.target.closest('.v92seg') : null; if (!seg) return;
+    var ai = +seg.getAttribute('data-a'); if (!(ai >= 0 && ai < V92.ACTS.length)) return;
+    var r = null; try{ r = seg.getBoundingClientRect(); }catch(err){}
+    if (!r || !(r.width > 0) || typeof e.clientX !== 'number' || !e.clientX) return;
+    var frac = (e.clientX - r.left) / r.width; if (!(frac > 0.02)) return;
+    if (frac > 0.999) frac = 0.999;
+    V92.seek(V92.actStart(ai) + frac * V92.ACTS[ai].dur);
+  });
+  document.addEventListener('keydown', function(e){
+    if (!V92.on) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    var n = V92.ACTS.length;
+    if (e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); V92.jump((Math.max(0, V92.act) + 1) % n); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); V92.jump((Math.max(0, V92.act) + n - 1) % n); }
+    else if (/^[1-5]$/.test(e.key || '')){ e.preventDefault(); e.stopPropagation(); V92.jump((+e.key) - 1); }
+  }, true);
+};
+var _v93build = V92.build;
+V92.build = function(){ var r = _v93build.apply(this, arguments); try{ V93.wire(); }catch(e){} return r; };
+
+V93.install = function(){
+  V93.css();
+  try{ V93.wire(); }catch(e){}
+  if (V93._iv) return;
+  V93._iv = setInterval(function(){ try{ V93.wire(); }catch(e){} }, 300);
+  setTimeout(function(){ try{ V93.wire(); }catch(e){} }, 60);
+};
+V93.install();
+
+try{
+  var ft93 = document.querySelector('footer');
+  if (ft93 && !ft93.querySelector('[data-v93f]')) ft93.insertAdjacentHTML('beforeend', ' · <b data-v93f="1">v9.3</b>: Story polish — glass caption card, Glow-safe start, tap card closes first, scrub the rail, ← → act keys, idle loop parked.');
+}catch(e){}
+
+
+</script>
+<script id="v94js">
+/* ===================== V9.4 — STORY cinema =====================
+   A fresh pass on v9.3's Story:
+   1. Cinema: while Story plays on a desktop the Today column folds away — the map
+      takes the whole hero and grows to the viewport; it folds back on exit.
+   2. Rail: acts are width-proportional to their duration and carry their names
+      (Kaskazi · Masika · Kusi · The second season · 2035) in all 16 languages.
+   3. Legend: the six-class poor -> great ramp sits inside the caption card.
+   4. Tap-to-inspect: the first tap on the map pauses the Story before the sheet opens.
+   5. Leaving Today while paused now stops the Story (the loop isn't running to notice).
+   6. Voice follows the globe: a language switch mid-narration re-speaks the act. */
+var V94 = { ver:'9.4', _hooked:false, _iv:0 };
+
+V94.css = function(){
+  if (document.getElementById('v94css')) return;
+  try{
+    var st = document.createElement('style'); st.id='v94css';
+    st.textContent = [
+      '@media(min-width:941px){',
+      'html.v8pro.v94cine .hero{grid-template-columns:minmax(0,1fr)}',
+      'html.v8pro.v94cine .heroleft{display:none}',
+      'html.v8pro.v94cine .heroright.mapcard2:not(.v73full){height:clamp(620px,calc(100vh - 150px),900px)}',
+      '}',
+      '.v92seg em{position:absolute;left:0;right:0;top:15px;font:600 8.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,255,255,.74);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-align:start}',
+      '.v92seg.on em{color:#ffd27a}',
+      '@media(max-width:940px){.v92seg em{display:none}}',
+      '.v92leg{display:flex;align-items:center;gap:7px;margin-top:9px;font:700 8.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#bcd6d2}',
+      '.v92leg i{display:block;height:5px;flex:0 0 112px;border-radius:3px;background:linear-gradient(90deg,#2b4f9e,#62a5d8,#63cbbd,#f0e070,#f2a23f,#dd4a3c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}',
+      '.v92leg span{white-space:nowrap}',
+      '.v92cap,.v92foot{transition:opacity .2s ease}',
+      'html.v92story body.v8sheetopen .v92cap{opacity:0;visibility:hidden}',
+      'html.v92story body.v8sheetopen .v92foot{opacity:0;visibility:hidden;pointer-events:none}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+};
+
+V94.short = function(i){
+  var d = null; try{ d = V92.D[V92.lang()] || V92.D.en; }catch(e){}
+  var t = (d && d['a' + (i + 1) + 't']) || '';
+  return String(t).split(' — ')[0];
+};
+
+V94.labels = function(){
+  if (!V92.segs) return;
+  for (var i=0;i<V92.segs.length;i++){
+    var em = V92.segs[i].querySelector('em');
+    if (em) em.textContent = V94.short(i);
+  }
+  try{
+    var lo = document.getElementById('v92legLo'), hi = document.getElementById('v92legHi');
+    if (lo) lo.textContent = V73.t('poor');
+    if (hi) hi.textContent = V73.t('great');
+  }catch(e){}
+};
+
+V94.deco = function(){
+  if (!V92.segs || !V92.segs.length) return;
+  for (var i=0;i<V92.segs.length;i++){
+    var seg = V92.segs[i], a = V92.ACTS[i];
+    try{ if (a) seg.style.flexGrow = String(a.dur); }catch(e){}
+    if (!seg.querySelector('em')){ var em = document.createElement('em'); em.setAttribute('aria-hidden','true'); seg.appendChild(em); }
+    if (!seg.getAttribute('aria-keyshortcuts')) seg.setAttribute('aria-keyshortcuts', String(i + 1));
+  }
+  var cap = document.getElementById('v92cap');
+  if (cap && !document.getElementById('v92leg')){
+    var d = document.createElement('div'); d.id = 'v92leg'; d.className = 'v92leg';
+    d.innerHTML = '<span id="v92legLo"></span><i></i><span id="v92legHi"></span>';
+    cap.appendChild(d);
+  }
+  try{
+    var pb = document.getElementById('v92play'); if (pb) pb.setAttribute('aria-keyshortcuts','Space');
+    var ex = document.getElementById('v92exit'); if (ex) ex.setAttribute('aria-keyshortcuts','Escape');
+  }catch(e){}
+  V94.labels();
+};
+
+V94.size = function(){ try{ if (window.V8 && V8.onResize) setTimeout(function(){ try{ V8.onResize(); }catch(e){} }, 60); }catch(e){} };
+V94.cine = function(on){ try{ document.documentElement.classList.toggle('v94cine', !!on); }catch(e){} };
+
+/* start / stop: cinema class + re-measure the map */
+var _v94start = V92.start;
+V92.start = function(){
+  var r = _v94start.apply(this, arguments);
+  if (V92.on){ V94.cine(true); V94.deco(); V94.size(); }
+  return r;
+};
+var _v94stop = V92.stop;
+V92.stop = function(){
+  if (!V92.on) return;
+  _v94stop.apply(this, arguments);
+  V94.cine(false); V94.size();
+};
+
+/* labels follow the globe; a language switch mid-narration re-speaks the act */
+V94._sayT = 0;
+var _v94loc = V92.localize;
+V92.localize = function(){
+  var r = _v94loc.apply(this, arguments);
+  try{ V94.labels(); }catch(e){}
+  try{
+    if (V92.on && V92.voice && V92.playing && V92.act >= 0){
+      clearTimeout(V94._sayT);
+      V94._sayT = setTimeout(function(){ try{ if (V92.on && V92.voice && V92.playing) V92.say(); }catch(e){} }, 60);
+    }
+  }catch(e){}
+  return r;
+};
+
+var _v94build = V92.build;
+V92.build = function(){ var r = _v94build.apply(this, arguments); try{ V94.deco(); }catch(e){} return r; };
+
+/* leaving Today while the Story is paused (loop parked) must still end it; a tap pauses first */
+V94.wire = function(){
+  if (V94._hooked) return true;
+  if (typeof window.goOuter !== 'function' || !window.V8 || typeof V8.openCell !== 'function') return false;
+  V94._hooked = true;
+  var ogo = window.goOuter;
+  var wg = function(t){
+    if (t !== 'today' && window.V92 && V92.on){ try{ V92.stop(); }catch(e){} }
+    return ogo.apply(this, arguments);
+  };
+  for (var k in ogo){ try{ if (Object.prototype.hasOwnProperty.call(ogo, k)) wg[k] = ogo[k]; }catch(e){} }
+  wg._v94 = 1; window.goOuter = wg;
+  /* Esc while the tap sheet is open: close only the sheet (the Story stays paused where it is) */
+  try{
+    window.addEventListener('keydown', function(e){
+      if (!e || e.key !== 'Escape') return;
+      if (!window.V92 || !V92.on) return;
+      if (window.V8 && V8.sheetState && window.V73 && V73.probe){
+        e.preventDefault(); e.stopImmediatePropagation();
+        try{ V73.probe = null; V73.renderProbe(); }catch(err){}
+        try{ if (V8.sheetState) V8.closeSheet(); }catch(err){}
+      }
+    }, true);
+  }catch(e){}
+  var oc = V8.openCell, os = V8.openSite;
+  V8.openCell = function(){ if (window.V92 && V92.on && V92.playing){ try{ V92.togglePlay(); }catch(e){} } return oc.apply(this, arguments); };
+  V8.openSite = function(){ if (window.V92 && V92.on && V92.playing){ try{ V92.togglePlay(); }catch(e){} } return os.apply(this, arguments); };
+  return true;
+};
+
+V94.install = function(){
+  V94.css();
+  try{ V94.wire(); }catch(e){}
+  if (!V94._hooked){
+    V94._iv = setInterval(function(){ try{ if (V94.wire()){ clearInterval(V94._iv); V94._iv = 0; } }catch(e){} }, 250);
+    setTimeout(function(){ try{ V94.wire(); }catch(e){} }, 50);
+  }
+};
+V94.install();
+
+try{
+  var ft94 = document.querySelector('footer');
+  if (ft94 && !ft94.querySelector('[data-v94f]')) ft94.insertAdjacentHTML('beforeend', ' · <b data-v94f="1">v9.4</b>: Story cinema — the Today column folds away while the Story plays, acts are named on the rail, a poor→great legend sits in the caption, a tap pauses before the sheet, voice follows the globe.');
+}catch(e){}
+
 
 </script>
 </body>
